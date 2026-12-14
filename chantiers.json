@@ -1,8 +1,135 @@
 {
+  "tarifs": {
+    "taux_horaire_ht": 35,
+    "heures_par_jour": 8,
+    "tva": 20,
+    "source_taux": "taux"
+  },
+  "sources": {
+    "taux": {
+      "titre": "Habitatpresto – Prix d'un jardinier paysagiste (taux horaire moyen 35 € HT)",
+      "url": "https://www.habitatpresto.com/mag/jardin/entretien/prix-jardinier-paysagiste"
+    },
+    "elagage": {
+      "titre": "Prix-pose – Prix d'un élagage (arbre < 5 m : 150 à 300 €)",
+      "url": "https://www.prix-pose.com/elagage"
+    },
+    "broyeur": {
+      "titre": "Hellopro – Location broyeur de végétaux (≈ 170 €/jour)",
+      "url": "https://conseils.hellopro.fr/combien-coute-un-broyeur-de-dechets-vegetaux-de-grande-capacite-2182.html"
+    },
+    "taillehaie": {
+      "titre": "Obat – Prix d'une taille de haie 2026 (2 à 15 €/ml)",
+      "url": "https://travaux.obat.fr/guides/prix-taille-haie/"
+    },
+    "draaf": {
+      "titre": "DRAAF Nouvelle-Aquitaine – Barème plantation de haies (note V2, 2021)",
+      "url": "https://draaf.nouvelle-aquitaine.agriculture.gouv.fr/IMG/pdf/Note_sur_l_application_des_baremes_V2_cle06d42b.pdf"
+    },
+    "travauxcom": {
+      "titre": "Travaux.com – Guide des prix jardin (haie, pelouse, débroussaillage)",
+      "url": "https://www.travaux.com/jardin-et-exterieur/guide-des-prix/jardin"
+    },
+    "belgique_haie": {
+      "titre": "Trustup – Exemple de devis plantation de haie (sol + plantation + paillage 15 €/ml)",
+      "url": "https://blog.trustup.be/fr/?p=17855"
+    },
+    "semences": {
+      "titre": "Leroy Merlin – Gazon universel 5 kg (5,38 €/kg)",
+      "url": "https://www.leroymerlin.fr/produits/gazon-universel-5-kg-175-m2-66765384.html"
+    },
+    "dose": {
+      "titre": "Bricomarché – Gazon rustique : dose de semis 30 à 40 g/m²",
+      "url": "https://www.bricomarche.com/p/gazon-rustique-5kg/3539829812121"
+    },
+    "terre": {
+      "titre": "Abctravaux – Prix de la terre végétale (tamisée enrichie 25 €/m³)",
+      "url": "https://abctravaux.org/prix-livraison-terre-vegetale/"
+    },
+    "rouleau_pose": {
+      "titre": "Jardiner Malin – Pose du gazon en rouleau (≈ 25 m²/h/personne)",
+      "url": "https://www.jardiner-malin.fr/fiche/pose-du-gazon-en-rouleau.html"
+    },
+    "rouleau_prix": {
+      "titre": "Habitatpresto – Gazon en rouleau (5 à 10 €/m² hors pose)",
+      "url": "https://www.habitatpresto.com/mag/jardin/gazon-rouleau-prix"
+    },
+    "gazon_marche": {
+      "titre": "Obat – Prix moyen au m² pour poser une pelouse (rouleau posé 15 à 30 €/m²)",
+      "url": "https://travaux.obat.fr/guides/prix-gazon-m2/"
+    },
+    "massif_marche": {
+      "titre": "Abby – Devis paysagiste : création de massifs 15 à 45 € HT/m²",
+      "url": "https://abby.fr/guide/facturation/devis-paysagiste"
+    },
+    "plants_massif": {
+      "titre": "Prolead – Plants de massif : tarif moyen 14 € HT/m²",
+      "url": "https://www.prolead.fr/jardinage/jardinier-paysagiste-devis/"
+    },
+    "arbre": {
+      "titre": "Pépinières Burguin – Catalogue (Acer pseudoplatanus racines nues tige 10/12 : 75 € TTC)",
+      "url": "https://pepinieres-burguin.com/_files/ugd/ac302c_996c13a12f1b4bdcb8d9876f674fb211.pdf"
+    },
+    "tuteur": {
+      "titre": "Nomad Education – Coûts prévisionnels d'une entreprise du paysage (tuteurage d'un arbre : 28 €)",
+      "url": "https://www.nomadeducation.fr/revisions/gestion-d-entreprise-toute-la-bibliotheque-lb9cdb58/les-couts-previsionnels-cy067580"
+    },
+    "minipelle": {
+      "titre": "Loxam via L'Usine Nouvelle – Mini-pelle 1,5 t (182 € HT/jour, location 2 à 4 jours)",
+      "url": "https://www.usinenouvelle.com/expo/minipelle-1-5-t-p4866657.html"
+    },
+    "abattage": {
+      "titre": "Prix-pose – Abattage d'arbre (démontage avec rétention 800 à 1 800 €)",
+      "url": "https://www.prix-pose.com/abattage-arbre"
+    },
+    "arrosage_ex": {
+      "titre": "Habitatpresto – Exemple de devis arrosage (5 arroseurs 210 € TTC, tuyauterie 130 € TTC, programmateur 2 zones 150 € TTC pour 100 m²)",
+      "url": "https://www.habitatpresto.com/mag/jardin/entretien/arrosage-aspersion"
+    },
+    "arrosage_marche": {
+      "titre": "Prix-travaux-m2 – Arrosage automatique enterré 5 à 15 € HT/m² posé",
+      "url": "https://www.prix-travaux-m2.com/prix-arrosage-automatique.php"
+    },
+    "cloture_prix": {
+      "titre": "Abctravaux – Clôture rigide Leroy Merlin (panneau + poteau 1,53 m : 25 à 45 €/ml ; posé 45 à 110 €/ml)",
+      "url": "https://abctravaux.org/cloture-rigide-leroy-merlin/"
+    },
+    "cloture_pose": {
+      "titre": "Ootravaux – Prix clôture grillage rigide (pose 15 à 35 €/ml)",
+      "url": "https://www.ootravaux.fr/amenagement-exterieur/cloture-portail/grillage/prix-cloture-grillage-rigide.html"
+    },
+    "gravier_prix": {
+      "titre": "Habitatpresto – Gravier stabilisé (fourniture 5 à 35 €/m²)",
+      "url": "https://www.habitatpresto.com/mag/maconnerie/prix-gravier-stabilise"
+    },
+    "tarif_entreprise": {
+      "titre": "Tarif de l'entreprise : taille de haie 11 € HT/ml (taille et ramassage)",
+      "url": ""
+    },
+    "tarif_evacuation": {
+      "titre": "Tarif de l'entreprise : évacuation des déchets 50 € HT (forfait)",
+      "url": ""
+    },
+    "gravier_marche": {
+      "titre": "Prix-pose – Gravier stabilisé (36 à 62 €/m² posé)",
+      "url": "https://www.prix-pose.com/gravier-stabilise"
+    }
+  },
   "chantiers": [
     {
       "id": "elagage-oliviers",
       "nom": "Élagage d'oliviers",
+      "quantite": {
+        "valeur": 13,
+        "unite": "olivier",
+        "description": "13 oliviers de moins de 5 m"
+      },
+      "prix_marche": {
+        "min": 150,
+        "max": 300,
+        "unite": "olivier",
+        "source": "elagage"
+      },
       "taches": [
         {
           "id": "reperage",
@@ -10,7 +137,9 @@
           "duree_jours": 0.5,
           "effectif": 1,
           "materiel": "",
-          "apres": []
+          "apres": [],
+          "commentaire": "Forfait d'organisation (estimation, à valider avec ton expérience)",
+          "fixe": true
         },
         {
           "id": "balisage",
@@ -51,7 +180,7 @@
               "duree_jours": 1.5
             }
           ],
-          "commentaire": "Exemple à discuter : 2 à 3 jours selon la taille des arbres"
+          "commentaire": "Exemple du TP : 40 h pour 13 arbres ≈ 3 h par olivier"
         },
         {
           "id": "ramassage",
@@ -65,13 +194,14 @@
         },
         {
           "id": "broyage",
-          "nom": "Broyage ou évacuation des déchets verts",
+          "nom": "Broyage des déchets verts",
           "duree_jours": 1,
           "effectif": 2,
-          "materiel": "Broyeur ou remorque",
+          "materiel": "Broyeur (location)",
           "apres": [
             "ramassage"
-          ]
+          ],
+          "commentaire": "Le broyat est laissé au client comme paillage (pas d'évacuation)"
         },
         {
           "id": "nettoyage",
@@ -93,69 +223,72 @@
             "nettoyage"
           ]
         }
+      ],
+      "fournitures": [
+        {
+          "nom": "Location d'un broyeur de végétaux",
+          "quantite": 1,
+          "unite": "jour",
+          "prix_unitaire_ht": 170,
+          "calcul": "1 jour pour la tâche « Broyage »",
+          "source": "broyeur",
+          "selon_tache": "broyage"
+        }
       ]
     },
     {
       "id": "taille-haies",
-      "nom": "Taille d'entretien de haies (env. 100 m)",
+      "nom": "Taille d'entretien de haies",
+      "quantite": {
+        "valeur": 100,
+        "unite": "ml",
+        "description": "100 m de haie de 2 m de haut, 2 faces + dessus"
+      },
+      "prix_marche": {
+        "min": 2,
+        "max": 15,
+        "unite": "ml",
+        "source": "taillehaie"
+      },
       "taches": [
         {
           "id": "preparation",
-          "nom": "Préparation du matériel et des EPI",
+          "nom": "Préparation, balisage et protection des abords",
           "duree_jours": 0.5,
           "effectif": 1,
-          "materiel": "Taille-haies, EPI, bâches",
-          "apres": []
-        },
-        {
-          "id": "balisage",
-          "nom": "Balisage et protection des abords",
-          "duree_jours": 0.5,
-          "effectif": 1,
-          "materiel": "Rubalise, panneaux, bâches de protection",
-          "apres": [
-            "preparation"
-          ],
-          "commentaire": "Indispensable si la haie longe une voie ou un passage"
+          "materiel": "Taille-haies, EPI, bâches, rubalise",
+          "apres": [],
+          "commentaire": "Forfait d'organisation (estimation, à valider avec ton expérience)",
+          "fixe": true
         },
         {
           "id": "taille",
           "nom": "Taille de la haie",
           "effectif": 2,
-          "materiel": "Taille-haies thermiques ou à batterie, escabeau ou PIRL",
+          "materiel": "Taille-haies, escabeau ou PIRL",
           "apres": [
-            "balisage"
+            "preparation"
           ],
           "sous_taches": [
             {
-              "nom": "Taille des faces",
-              "duree_jours": 1
+              "nom": "Taille des deux faces",
+              "duree_jours": 0.5
             },
             {
               "nom": "Taille du dessus",
               "duree_jours": 0.5
             }
           ],
-          "commentaire": "Estimation à vérifier : dépend de la hauteur et de l'épaisseur de la haie"
+          "commentaire": "Temps tiré du prix moyen : 5 €/ml (Obat) × 100 ml ÷ 35 €/h ≈ 14 h ; ici 16 h car haie de 2 m"
         },
         {
           "id": "ramassage",
-          "nom": "Ramassage des déchets de taille",
+          "nom": "Ramassage et évacuation des déchets",
           "duree_jours": 0.5,
           "effectif": 2,
-          "materiel": "Bâches, râteaux, fourches",
+          "materiel": "Bâches, fourches, remorque",
           "apres": [
             "taille"
-          ]
-        },
-        {
-          "id": "evacuation",
-          "nom": "Broyage ou évacuation des déchets verts",
-          "duree_jours": 0.5,
-          "effectif": 2,
-          "materiel": "Broyeur ou remorque",
-          "apres": [
-            "ramassage"
           ]
         },
         {
@@ -165,134 +298,147 @@
           "effectif": 1,
           "materiel": "Souffleur, balai",
           "apres": [
-            "evacuation"
+            "ramassage"
           ]
+        }
+      ],
+      "prix_forfait": {
+        "prix_unitaire_ht": 11,
+        "designation": "Taille de haie (2 faces + dessus) et ramassage",
+        "source": "tarif_entreprise"
+      },
+      "fournitures": [
+        {
+          "nom": "Évacuation des déchets",
+          "quantite": 1,
+          "unite": "forfait",
+          "prix_unitaire_ht": 50,
+          "calcul": "Forfait unique de l'entreprise, quelle que soit la quantité",
+          "source": "tarif_evacuation",
+          "fixe": true
         }
       ]
     },
     {
       "id": "plantation-haie",
-      "nom": "Plantation d'une haie champêtre (env. 50 m)",
+      "nom": "Plantation d'une haie champêtre",
+      "quantite": {
+        "valeur": 50,
+        "unite": "ml",
+        "description": "50 m de haie sur 2 rangs (1,33 plant/ml, soit 67 plants)"
+      },
+      "prix_marche": {
+        "min": 30,
+        "max": 200,
+        "unite": "ml",
+        "source": "travauxcom"
+      },
       "taches": [
         {
-          "id": "reperage",
-          "nom": "Repérage, implantation et repérage des réseaux",
+          "id": "implantation",
+          "nom": "Implantation et repérage des réseaux",
           "duree_jours": 0.5,
           "effectif": 1,
-          "materiel": "Plan, décamètre, bombe de traçage",
-          "apres": []
-        },
-        {
-          "id": "preparation",
-          "nom": "Préparation du matériel, des plants et des EPI",
-          "duree_jours": 0.5,
-          "effectif": 1,
-          "materiel": "EPI, bêches, plants mis en jauge",
-          "apres": [
-            "reperage"
-          ]
-        },
-        {
-          "id": "piquetage",
-          "nom": "Piquetage et traçage de la ligne de plantation",
-          "duree_jours": 0.5,
-          "effectif": 2,
-          "materiel": "Cordeau, piquets, masse",
-          "apres": [
-            "reperage"
-          ]
+          "materiel": "Décamètre, cordeau, piquets",
+          "apres": [],
+          "commentaire": "Forfait d'organisation (estimation, à valider avec ton expérience)",
+          "fixe": true
         },
         {
           "id": "sol",
-          "nom": "Préparation du sol",
+          "nom": "Préparation du sol (débroussaillage, décompactage)",
+          "duree_jours": 0.5,
           "effectif": 2,
-          "materiel": "Débroussailleuse, motoculteur ou mini-pelle",
+          "materiel": "Débroussailleuse, motoculteur",
           "apres": [
-            "piquetage",
-            "preparation"
+            "implantation"
           ],
-          "sous_taches": [
-            {
-              "nom": "Débroussaillage et désherbage de la bande",
-              "duree_jours": 0.5
-            },
-            {
-              "nom": "Décompactage et ameublissement du sol",
-              "duree_jours": 1
-            }
-          ],
-          "commentaire": "Estimation à vérifier : dépend de la nature et de la compacité du sol"
-        },
-        {
-          "id": "paillage",
-          "nom": "Pose du paillage (toile biodégradable ou broyat)",
-          "duree_jours": 1,
-          "effectif": 2,
-          "materiel": "Toile de paillage, agrafes, broyat",
-          "apres": [
-            "sol"
-          ]
+          "source": "belgique_haie"
         },
         {
           "id": "plantation",
-          "nom": "Plantation des végétaux",
+          "nom": "Plantation (habillage, pralinage, mise en place)",
+          "duree_jours": 0.5,
           "effectif": 2,
-          "materiel": "Plants, tuteurs, protections anti-gibier, bêches",
+          "materiel": "Bêches, seau de pralin",
           "apres": [
-            "paillage"
+            "sol"
           ],
-          "sous_taches": [
-            {
-              "nom": "Habillage et pralinage des racines",
-              "duree_jours": 0.5
-            },
-            {
-              "nom": "Mise en place des plants",
-              "duree_jours": 1
-            },
-            {
-              "nom": "Tuteurage et pose des protections",
-              "duree_jours": 0.5
-            }
-          ],
-          "commentaire": "Estimation à vérifier : environ 2 plants par mètre"
+          "commentaire": "Sol + plantation + paillage ≈ 15 €/ml × 50 ml ÷ 35 €/h ≈ 21 h ; ici 24 h sur 3 tâches",
+          "source": "belgique_haie"
+        },
+        {
+          "id": "paillage",
+          "nom": "Paillage et pose des protections",
+          "duree_jours": 0.5,
+          "effectif": 2,
+          "materiel": "Paillage, protections anti-gibier",
+          "apres": [
+            "plantation"
+          ]
         },
         {
           "id": "arrosage",
           "nom": "Arrosage de plantation",
           "duree_jours": 0.5,
           "effectif": 1,
-          "materiel": "Tonne à eau ou tuyau",
+          "materiel": "Tonne à eau",
           "apres": [
-            "plantation"
-          ]
-        },
-        {
-          "id": "nettoyage",
-          "nom": "Nettoyage et évacuation des déchets",
-          "duree_jours": 0.5,
-          "effectif": 2,
-          "materiel": "Remorque, balais",
-          "apres": [
-            "plantation"
+            "paillage"
           ]
         },
         {
           "id": "controle",
-          "nom": "Contrôle final et réception",
+          "nom": "Nettoyage et contrôle final",
           "duree_jours": 0.5,
           "effectif": 1,
           "materiel": "",
           "apres": [
-            "arrosage",
-            "nettoyage"
+            "arrosage"
           ]
+        }
+      ],
+      "fournitures": [
+        {
+          "nom": "Plants en racines nues (60/80 à 120/150 cm)",
+          "quantite": 50,
+          "unite": "ml",
+          "prix_unitaire_ht": 2.28,
+          "calcul": "Barème haie 2 rangs : 2,28 €/ml",
+          "source": "draaf"
+        },
+        {
+          "nom": "Protections anti-gibier (achat et pose)",
+          "quantite": 50,
+          "unite": "ml",
+          "prix_unitaire_ht": 2.17,
+          "calcul": "Barème haie 2 rangs : 2,17 €/ml",
+          "source": "draaf"
+        },
+        {
+          "nom": "Paillage (achat et pose)",
+          "quantite": 50,
+          "unite": "ml",
+          "prix_unitaire_ht": 2.6,
+          "calcul": "Barème haie 2 rangs : 2,60 €/ml",
+          "source": "draaf"
         }
       ]
     },
     {
       "id": "creation-gazon",
-      "nom": "Création d'une pelouse par semis (env. 300 m²)",
+      "nom": "Création d'une pelouse par semis",
+      "quantite": {
+        "valeur": 300,
+        "unite": "m²",
+        "description": "Pelouse de 300 m²"
+      },
+      "prix_marche": {
+        "min": 3.5,
+        "max": 15,
+        "unite": "m²",
+        "source": "travauxcom"
+      },
       "taches": [
         {
           "id": "reperage",
@@ -300,7 +446,9 @@
           "duree_jours": 0.5,
           "effectif": 1,
           "materiel": "",
-          "apres": []
+          "apres": [],
+          "commentaire": "Forfait d'organisation (estimation, à valider avec ton expérience)",
+          "fixe": true
         },
         {
           "id": "desherbage",
@@ -314,19 +462,18 @@
         },
         {
           "id": "amendement",
-          "nom": "Apport d'amendement et de terre végétale",
+          "nom": "Apport de terre végétale enrichie",
           "duree_jours": 0.5,
           "effectif": 2,
-          "materiel": "Terreau, compost, brouettes",
+          "materiel": "Brouettes, râteaux",
           "apres": [
             "desherbage"
-          ],
-          "commentaire": "Estimation à vérifier : selon l'analyse du sol"
+          ]
         },
         {
           "id": "travail-sol",
           "nom": "Travail du sol",
-          "duree_jours": 1,
+          "duree_jours": 0.5,
           "effectif": 2,
           "materiel": "Motoculteur",
           "apres": [
@@ -348,7 +495,7 @@
           "nom": "Semis, enfouissement et roulage",
           "duree_jours": 0.5,
           "effectif": 2,
-          "materiel": "Semences, semoir, rouleau",
+          "materiel": "Semoir, rouleau",
           "apres": [
             "nivellement"
           ]
@@ -365,7 +512,7 @@
         },
         {
           "id": "controle",
-          "nom": "Contrôle final et conseils d'entretien au client",
+          "nom": "Contrôle final et conseils d'entretien",
           "duree_jours": 0.5,
           "effectif": 1,
           "materiel": "",
@@ -373,11 +520,40 @@
             "arrosage"
           ]
         }
+      ],
+      "fournitures": [
+        {
+          "nom": "Semences de gazon",
+          "quantite": 11,
+          "unite": "kg",
+          "prix_unitaire_ht": 5.38,
+          "calcul": "300 m² × 35 g/m² = 10,5 kg → 11 kg (dose 30 à 40 g/m²)",
+          "source": "semences"
+        },
+        {
+          "nom": "Terre végétale tamisée enrichie",
+          "quantite": 3,
+          "unite": "m³",
+          "prix_unitaire_ht": 25,
+          "calcul": "300 m² × 1 cm d'épaisseur = 3 m³",
+          "source": "terre"
+        }
       ]
     },
     {
       "id": "gazon-rouleaux",
-      "nom": "Pose de gazon en rouleaux (env. 200 m²)",
+      "nom": "Pose de gazon en rouleaux",
+      "quantite": {
+        "valeur": 200,
+        "unite": "m²",
+        "description": "Pelouse de 200 m²"
+      },
+      "prix_marche": {
+        "min": 15,
+        "max": 30,
+        "unite": "m²",
+        "source": "gazon_marche"
+      },
       "taches": [
         {
           "id": "reperage",
@@ -385,11 +561,13 @@
           "duree_jours": 0.5,
           "effectif": 1,
           "materiel": "",
-          "apres": []
+          "apres": [],
+          "commentaire": "Forfait d'organisation (estimation, à valider avec ton expérience)",
+          "fixe": true
         },
         {
           "id": "decapage",
-          "nom": "Retrait de l'ancien gazon et désherbage",
+          "nom": "Retrait de l'ancien gazon",
           "duree_jours": 0.5,
           "effectif": 2,
           "materiel": "Décapeuse à gazon, brouettes",
@@ -399,10 +577,10 @@
         },
         {
           "id": "travail-sol",
-          "nom": "Travail du sol et apport de terre végétale",
+          "nom": "Travail du sol",
           "duree_jours": 0.5,
           "effectif": 2,
-          "materiel": "Motoculteur, terre végétale",
+          "materiel": "Motoculteur",
           "apres": [
             "decapage"
           ]
@@ -420,13 +598,14 @@
         {
           "id": "pose",
           "nom": "Pose des rouleaux",
-          "duree_jours": 1,
+          "duree_jours": 0.5,
           "effectif": 2,
-          "materiel": "Rouleaux de gazon, cutter, planches",
+          "materiel": "Cutter, planches",
           "apres": [
             "nivellement"
           ],
-          "commentaire": "Les rouleaux doivent être posés dans les 24 h suivant la livraison"
+          "commentaire": "200 m² ÷ 25 m²/h/pers = 8 h → 0,5 jour à 2 personnes. Poser dans les 24 h après livraison",
+          "source": "rouleau_pose"
         },
         {
           "id": "roulage",
@@ -440,7 +619,7 @@
         },
         {
           "id": "controle",
-          "nom": "Nettoyage, contrôle et conseils d'arrosage au client",
+          "nom": "Contrôle final et conseils d'arrosage",
           "duree_jours": 0.5,
           "effectif": 1,
           "materiel": "",
@@ -448,243 +627,224 @@
             "roulage"
           ]
         }
+      ],
+      "fournitures": [
+        {
+          "nom": "Gazon en rouleaux",
+          "quantite": 210,
+          "unite": "m²",
+          "prix_unitaire_ht": 7.5,
+          "calcul": "200 m² + 5 % de chutes ; prix = milieu de 5 à 10 €/m²",
+          "source": "rouleau_prix"
+        },
+        {
+          "nom": "Évacuation des déchets",
+          "quantite": 1,
+          "unite": "forfait",
+          "prix_unitaire_ht": 50,
+          "calcul": "Forfait unique de l'entreprise, quelle que soit la quantité",
+          "source": "tarif_evacuation",
+          "fixe": true
+        }
       ]
     },
     {
       "id": "massif-arbustif",
-      "nom": "Création d'un massif arbustif et de vivaces (env. 30 m²)",
+      "nom": "Création d'un massif arbustif et de vivaces",
+      "quantite": {
+        "valeur": 30,
+        "unite": "m²",
+        "description": "Massif de 30 m²"
+      },
+      "prix_marche": {
+        "min": 15,
+        "max": 45,
+        "unite": "m²",
+        "source": "massif_marche"
+      },
       "taches": [
-        {
-          "id": "reperage",
-          "nom": "Repérage et choix de l'implantation",
-          "duree_jours": 0.5,
-          "effectif": 1,
-          "materiel": "Plan de plantation",
-          "apres": []
-        },
         {
           "id": "trace",
           "nom": "Traçage du massif",
           "duree_jours": 0.5,
           "effectif": 1,
           "materiel": "Bombe de traçage, cordeau",
-          "apres": [
-            "reperage"
-          ]
+          "apres": [],
+          "commentaire": "Forfait d'organisation (estimation, à valider avec ton expérience)",
+          "fixe": true
         },
         {
-          "id": "decaissement",
-          "nom": "Désherbage et décaissement",
+          "id": "sol",
+          "nom": "Désherbage, décompactage et amendement",
           "duree_jours": 0.5,
           "effectif": 2,
-          "materiel": "Bêches, pioches, brouettes",
+          "materiel": "Bêches, fourche-bêche, brouettes",
           "apres": [
             "trace"
           ]
         },
         {
-          "id": "sol",
-          "nom": "Amendement et travail du sol",
+          "id": "plantation",
+          "nom": "Plantation et paillage",
           "duree_jours": 0.5,
           "effectif": 2,
-          "materiel": "Compost, terreau, motoculteur",
-          "apres": [
-            "decaissement"
-          ]
-        },
-        {
-          "id": "bordure",
-          "nom": "Pose de la bordure",
-          "duree_jours": 0.5,
-          "effectif": 2,
-          "materiel": "Bordure acier ou bois, maillet",
+          "materiel": "Bêches, plantoirs",
           "apres": [
             "sol"
-          ]
-        },
-        {
-          "id": "plantation",
-          "nom": "Plantation",
-          "effectif": 2,
-          "materiel": "Arbustes, vivaces, bêches, plantoirs",
-          "apres": [
-            "bordure"
           ],
-          "sous_taches": [
-            {
-              "nom": "Plantation des arbustes",
-              "duree_jours": 0.5
-            },
-            {
-              "nom": "Plantation des vivaces et couvre-sols",
-              "duree_jours": 0.5
-            }
-          ],
-          "commentaire": "Estimation à vérifier"
+          "commentaire": "Paillage : broyat récupéré sur les chantiers d'élagage (hypothèse, non facturé)"
         },
         {
-          "id": "paillage",
-          "nom": "Paillage",
-          "duree_jours": 0.5,
-          "effectif": 2,
-          "materiel": "Paillis minéral ou organique",
-          "apres": [
-            "plantation"
-          ]
-        },
-        {
-          "id": "arrosage",
-          "nom": "Arrosage de plantation",
+          "id": "controle",
+          "nom": "Arrosage et contrôle final",
           "duree_jours": 0.5,
           "effectif": 1,
           "materiel": "Tuyau, arrosoirs",
           "apres": [
-            "paillage"
+            "plantation"
           ]
+        }
+      ],
+      "fournitures": [
+        {
+          "nom": "Plants de massif (arbustes et vivaces)",
+          "quantite": 30,
+          "unite": "m²",
+          "prix_unitaire_ht": 14,
+          "calcul": "Tarif moyen 14 € HT/m² de massif",
+          "source": "plants_massif"
         },
         {
-          "id": "controle",
-          "nom": "Nettoyage et contrôle final",
-          "duree_jours": 0.5,
-          "effectif": 1,
-          "materiel": "",
-          "apres": [
-            "arrosage"
-          ]
+          "nom": "Terre végétale tamisée enrichie",
+          "quantite": 3,
+          "unite": "m³",
+          "prix_unitaire_ht": 25,
+          "calcul": "30 m² × 10 cm = 3 m³",
+          "source": "terre"
         }
       ]
     },
     {
       "id": "plantation-arbres",
-      "nom": "Plantation d'arbres tiges (5 arbres)",
+      "nom": "Plantation d'arbres tiges",
+      "quantite": {
+        "valeur": 5,
+        "unite": "arbre",
+        "description": "5 arbres tiges force 10/12 en racines nues"
+      },
       "taches": [
         {
-          "id": "reperage",
-          "nom": "Repérage et vérification des réseaux enterrés",
-          "duree_jours": 0.5,
-          "effectif": 1,
-          "materiel": "Plans des réseaux, détecteur",
-          "apres": [],
-          "commentaire": "Déclarations DT-DICT à faire avant les travaux si des réseaux sont présents"
-        },
-        {
           "id": "implantation",
-          "nom": "Implantation des arbres",
+          "nom": "Implantation et vérification des réseaux (DT-DICT)",
           "duree_jours": 0.5,
           "effectif": 1,
-          "materiel": "Décamètre, piquets",
-          "apres": [
-            "reperage"
-          ]
+          "materiel": "Plans des réseaux, piquets",
+          "apres": [],
+          "commentaire": "Forfait d'organisation (estimation, à valider avec ton expérience)",
+          "fixe": true
         },
         {
           "id": "fosses",
-          "nom": "Creusement des fosses de plantation",
-          "duree_jours": 1,
+          "nom": "Creusement des fosses",
+          "duree_jours": 0.5,
           "effectif": 2,
-          "materiel": "Mini-pelle ou tarière",
+          "materiel": "Mini-pelle (location)",
           "apres": [
             "implantation"
           ]
         },
         {
-          "id": "preparation-fosses",
-          "nom": "Drainage et amendement des fosses",
+          "id": "plantation",
+          "nom": "Plantation et tuteurage tripode",
           "duree_jours": 0.5,
           "effectif": 2,
-          "materiel": "Graviers, compost, terre végétale",
+          "materiel": "Tuteurs, colliers, terre végétale",
           "apres": [
             "fosses"
           ]
         },
         {
-          "id": "plantation",
-          "nom": "Plantation et tuteurage",
-          "duree_jours": 1,
-          "effectif": 2,
-          "materiel": "Arbres, tuteurs tripodes, colliers",
-          "apres": [
-            "preparation-fosses"
-          ],
-          "commentaire": "Estimation à vérifier : selon la force des sujets"
-        },
-        {
-          "id": "cuvette",
-          "nom": "Cuvette d'arrosage et premier arrosage",
+          "id": "arrosage",
+          "nom": "Cuvette, arrosage, paillage et contrôle",
           "duree_jours": 0.5,
           "effectif": 1,
           "materiel": "Tonne à eau",
           "apres": [
             "plantation"
           ]
+        }
+      ],
+      "fournitures": [
+        {
+          "nom": "Arbres tiges 10/12 en racines nues",
+          "quantite": 5,
+          "unite": "u",
+          "prix_unitaire_ht": 62.5,
+          "calcul": "75 € TTC ÷ 1,2 = 62,50 € HT (érable sycomore)",
+          "source": "arbre"
         },
         {
-          "id": "paillage",
-          "nom": "Paillage et protections des troncs",
-          "duree_jours": 0.5,
-          "effectif": 1,
-          "materiel": "Broyat, protections",
-          "apres": [
-            "plantation"
-          ]
+          "nom": "Kit de tuteurage tripode",
+          "quantite": 5,
+          "unite": "u",
+          "prix_unitaire_ht": 28,
+          "calcul": "Coût de tuteurage d'un arbre (exemple de cours BTS)",
+          "source": "tuteur"
         },
         {
-          "id": "controle",
-          "nom": "Nettoyage et contrôle final",
-          "duree_jours": 0.5,
-          "effectif": 1,
-          "materiel": "",
-          "apres": [
-            "cuvette",
-            "paillage"
-          ]
+          "nom": "Terre végétale tamisée enrichie",
+          "quantite": 2.5,
+          "unite": "m³",
+          "prix_unitaire_ht": 25,
+          "calcul": "0,5 m³ par fosse × 5 arbres",
+          "source": "terre"
+        },
+        {
+          "nom": "Location d'une mini-pelle 1,5 t",
+          "quantite": 1,
+          "unite": "jour",
+          "prix_unitaire_ht": 182,
+          "calcul": "1 jour pour les fosses",
+          "source": "minipelle",
+          "selon_tache": "fosses"
         }
       ]
     },
     {
       "id": "abattage-demontage",
       "nom": "Abattage d'un arbre par démontage",
+      "quantite": {
+        "valeur": 1,
+        "unite": "arbre",
+        "description": "1 arbre de 10 à 12 m, démonté avec rétention (sans rognage de souche)"
+      },
+      "prix_marche": {
+        "min": 800,
+        "max": 1800,
+        "unite": "arbre",
+        "source": "abattage"
+      },
       "taches": [
         {
-          "id": "reperage",
-          "nom": "Repérage et analyse des risques",
-          "duree_jours": 0.5,
-          "effectif": 1,
-          "materiel": "",
-          "apres": [],
-          "commentaire": "Vérifier la présence de lignes électriques, bâtiments, voirie"
-        },
-        {
-          "id": "balisage",
-          "nom": "Balisage et sécurisation de la zone",
+          "id": "preparation",
+          "nom": "Analyse des risques, balisage et préparation",
           "duree_jours": 0.5,
           "effectif": 2,
-          "materiel": "Rubalise, panneaux, barrières",
-          "apres": [
-            "reperage"
-          ]
-        },
-        {
-          "id": "preparation",
-          "nom": "Préparation du matériel et des EPI",
-          "duree_jours": 0.5,
-          "effectif": 1,
-          "materiel": "Tronçonneuses, cordes, harnais, EPI",
-          "apres": [
-            "reperage"
-          ]
+          "materiel": "Rubalise, barrières, cordes, EPI",
+          "apres": [],
+          "commentaire": "Forfait d'organisation (estimation, à valider avec ton expérience)",
+          "fixe": true
         },
         {
           "id": "demontage",
-          "nom": "Démontage de l'arbre (rétention des branches)",
-          "duree_jours": 1,
+          "nom": "Démontage avec rétention",
+          "duree_jours": 0.5,
           "effectif": 3,
           "materiel": "Cordes, poulies, frein de rétention, tronçonneuse d'élagage",
           "apres": [
-            "balisage",
             "preparation"
           ],
-          "commentaire": "1 grimpeur-élagueur et 2 personnes au sol. Estimation à vérifier"
+          "commentaire": "1 grimpeur-élagueur et 2 personnes au sol"
         },
         {
           "id": "abattage",
@@ -697,127 +857,100 @@
           ]
         },
         {
-          "id": "dessouchage",
-          "nom": "Rognage de la souche",
-          "duree_jours": 0.5,
-          "effectif": 2,
-          "materiel": "Rogneuse de souche",
-          "apres": [
-            "abattage"
-          ]
-        },
-        {
           "id": "evacuation",
-          "nom": "Broyage et évacuation du bois",
-          "duree_jours": 1,
+          "nom": "Broyage, évacuation et nettoyage",
+          "duree_jours": 0.5,
           "effectif": 2,
-          "materiel": "Broyeur, remorque",
+          "materiel": "Broyeur (location), remorque",
           "apres": [
             "abattage"
           ]
+        }
+      ],
+      "fournitures": [
+        {
+          "nom": "Location d'un broyeur de végétaux",
+          "quantite": 1,
+          "unite": "jour",
+          "prix_unitaire_ht": 170,
+          "calcul": "1 jour",
+          "source": "broyeur",
+          "selon_tache": "evacuation"
         },
         {
-          "id": "nettoyage",
-          "nom": "Nettoyage et remise en état",
-          "duree_jours": 0.5,
-          "effectif": 2,
-          "materiel": "Souffleur, râteaux",
-          "apres": [
-            "dessouchage",
-            "evacuation"
-          ]
-        },
-        {
-          "id": "controle",
-          "nom": "Contrôle final",
-          "duree_jours": 0.5,
-          "effectif": 1,
-          "materiel": "",
-          "apres": [
-            "nettoyage"
-          ]
+          "nom": "Évacuation des déchets",
+          "quantite": 1,
+          "unite": "forfait",
+          "prix_unitaire_ht": 50,
+          "calcul": "Forfait unique de l'entreprise, quelle que soit la quantité",
+          "source": "tarif_evacuation",
+          "fixe": true
         }
       ]
     },
     {
       "id": "debroussaillage",
-      "nom": "Débroussaillage d'un terrain en friche (env. 2000 m²)",
+      "nom": "Débroussaillage d'un terrain en friche",
+      "quantite": {
+        "valeur": 2000,
+        "unite": "m²",
+        "description": "Terrain de 2 000 m², végétation moyenne, broyat laissé sur place"
+      },
+      "prix_marche": {
+        "min": 0.1,
+        "max": 0.3,
+        "unite": "m²",
+        "source": "travauxcom"
+      },
       "taches": [
         {
-          "id": "reperage",
-          "nom": "Repérage du terrain et des obstacles",
-          "duree_jours": 0.5,
-          "effectif": 1,
-          "materiel": "",
-          "apres": []
-        },
-        {
-          "id": "balisage",
-          "nom": "Balisage de la zone",
-          "duree_jours": 0.5,
-          "effectif": 1,
-          "materiel": "Rubalise, panneaux",
-          "apres": [
-            "reperage"
-          ]
-        },
-        {
           "id": "preparation",
-          "nom": "Préparation du matériel et des EPI",
+          "nom": "Repérage, balisage et préparation",
           "duree_jours": 0.5,
           "effectif": 1,
-          "materiel": "Débroussailleuses, EPI, carburant",
-          "apres": [
-            "reperage"
-          ]
+          "materiel": "Rubalise, EPI, carburant",
+          "apres": [],
+          "commentaire": "Forfait d'organisation (estimation, à valider avec ton expérience)",
+          "fixe": true
         },
         {
           "id": "debroussaillage",
           "nom": "Débroussaillage",
-          "duree_jours": 2,
-          "effectif": 2,
-          "materiel": "Débroussailleuses, gyrobroyeur",
-          "apres": [
-            "balisage",
-            "preparation"
-          ],
-          "commentaire": "Estimation à vérifier : selon la densité de la végétation"
-        },
-        {
-          "id": "ramassage",
-          "nom": "Ramassage des rémanents",
-          "duree_jours": 1,
-          "effectif": 2,
-          "materiel": "Fourches, râteaux",
-          "apres": [
-            "debroussaillage"
-          ]
-        },
-        {
-          "id": "evacuation",
-          "nom": "Évacuation ou broyage des déchets verts",
           "duree_jours": 0.5,
           "effectif": 2,
-          "materiel": "Remorque ou broyeur",
+          "materiel": "Débroussailleuses à lame",
           "apres": [
-            "ramassage"
-          ]
+            "preparation"
+          ],
+          "commentaire": "Temps tiré du prix moyen : 0,28 €/m² × 2 000 m² ÷ 35 €/h = 16 h au total"
         },
         {
           "id": "controle",
-          "nom": "Contrôle final",
+          "nom": "Finitions et contrôle final",
           "duree_jours": 0.5,
           "effectif": 1,
           "materiel": "",
           "apres": [
-            "evacuation"
+            "debroussaillage"
           ]
         }
-      ]
+      ],
+      "fournitures": []
     },
     {
       "id": "arrosage-automatique",
-      "nom": "Pose d'un arrosage automatique (jardin env. 400 m²)",
+      "nom": "Pose d'un arrosage automatique enterré",
+      "quantite": {
+        "valeur": 400,
+        "unite": "m²",
+        "description": "Jardin de 400 m², 4 zones d'arrosage"
+      },
+      "prix_marche": {
+        "min": 5,
+        "max": 15,
+        "unite": "m²",
+        "source": "arrosage_marche"
+      },
       "taches": [
         {
           "id": "reperage",
@@ -826,13 +959,14 @@
           "effectif": 1,
           "materiel": "Décamètre, plan",
           "apres": [],
-          "commentaire": "Vérifier la pression et le débit disponibles"
+          "commentaire": "Forfait d'organisation (estimation, à valider avec ton expérience)",
+          "fixe": true
         },
         {
           "id": "implantation",
           "nom": "Implantation des réseaux et des arroseurs",
           "duree_jours": 0.5,
-          "effectif": 2,
+          "effectif": 1,
           "materiel": "Piquets, bombe de traçage",
           "apres": [
             "reperage"
@@ -843,7 +977,7 @@
           "nom": "Ouverture des tranchées",
           "duree_jours": 1,
           "effectif": 2,
-          "materiel": "Trancheuse, pelles",
+          "materiel": "Pelles, trancheuse",
           "apres": [
             "implantation"
           ]
@@ -851,19 +985,19 @@
         {
           "id": "canalisations",
           "nom": "Pose des canalisations et raccords",
-          "duree_jours": 1,
+          "duree_jours": 0.5,
           "effectif": 2,
-          "materiel": "Tuyau PE, raccords, regards",
+          "materiel": "",
           "apres": [
             "tranchees"
           ]
         },
         {
           "id": "arroseurs",
-          "nom": "Pose des arroseurs et du goutte-à-goutte",
+          "nom": "Pose des arroseurs",
           "duree_jours": 0.5,
           "effectif": 2,
-          "materiel": "Turbines, tuyères, goutte-à-goutte",
+          "materiel": "",
           "apres": [
             "canalisations"
           ]
@@ -873,14 +1007,14 @@
           "nom": "Pose des électrovannes et du programmateur",
           "duree_jours": 0.5,
           "effectif": 1,
-          "materiel": "Électrovannes, programmateur, câble",
+          "materiel": "",
           "apres": [
             "canalisations"
           ]
         },
         {
           "id": "essais",
-          "nom": "Essais, réglages et équilibrage",
+          "nom": "Essais et réglages",
           "duree_jours": 0.5,
           "effectif": 1,
           "materiel": "",
@@ -901,7 +1035,7 @@
         },
         {
           "id": "controle",
-          "nom": "Nettoyage, contrôle et explication au client",
+          "nom": "Contrôle et explication au client",
           "duree_jours": 0.5,
           "effectif": 1,
           "materiel": "",
@@ -909,38 +1043,67 @@
             "rebouchage"
           ]
         }
+      ],
+      "fournitures": [
+        {
+          "nom": "Arroseurs escamotables",
+          "quantite": 15,
+          "unite": "u",
+          "prix_unitaire_ht": 35,
+          "calcul": "210 € TTC ÷ 5 têtes ÷ 1,2 = 35 € HT ; 15 têtes pour 400 m² (hypothèse)",
+          "source": "arrosage_ex"
+        },
+        {
+          "nom": "Programmateur 2 zones + électrovanne",
+          "quantite": 2,
+          "unite": "u",
+          "prix_unitaire_ht": 125,
+          "calcul": "150 € TTC ÷ 1,2 = 125 € HT ; 2 kits pour 4 zones",
+          "source": "arrosage_ex"
+        },
+        {
+          "nom": "Tuyauterie PE et raccords",
+          "quantite": 400,
+          "unite": "m²",
+          "prix_unitaire_ht": 1.08,
+          "calcul": "130 € TTC pour 100 m² ÷ 1,2 = 1,08 € HT/m²",
+          "source": "arrosage_ex"
+        }
       ]
     },
     {
       "id": "cloture-rigide",
-      "nom": "Pose d'une clôture en panneaux rigides (env. 30 m)",
+      "nom": "Pose d'une clôture en panneaux rigides",
+      "quantite": {
+        "valeur": 30,
+        "unite": "ml",
+        "description": "30 m de clôture, panneaux de 1,53 m, poteaux scellés"
+      },
+      "prix_marche": {
+        "min": 45,
+        "max": 110,
+        "unite": "ml",
+        "source": "cloture_prix"
+      },
       "taches": [
         {
           "id": "reperage",
-          "nom": "Repérage, limites de propriété et réseaux",
+          "nom": "Repérage des limites et des réseaux",
           "duree_jours": 0.5,
           "effectif": 1,
           "materiel": "Plan de bornage",
-          "apres": []
-        },
-        {
-          "id": "implantation",
-          "nom": "Implantation des poteaux",
-          "duree_jours": 0.5,
-          "effectif": 2,
-          "materiel": "Cordeau, piquets, décamètre",
-          "apres": [
-            "reperage"
-          ]
+          "apres": [],
+          "commentaire": "Forfait d'organisation (estimation, à valider avec ton expérience)",
+          "fixe": true
         },
         {
           "id": "trous",
-          "nom": "Creusement des trous de poteaux",
+          "nom": "Implantation et creusement des trous de poteaux",
           "duree_jours": 0.5,
           "effectif": 2,
-          "materiel": "Tarière thermique",
+          "materiel": "Cordeau, tarière",
           "apres": [
-            "implantation"
+            "reperage"
           ]
         },
         {
@@ -948,31 +1111,23 @@
           "nom": "Scellement des poteaux",
           "duree_jours": 0.5,
           "effectif": 2,
-          "materiel": "Béton, niveau, bétonnière",
+          "materiel": "Béton, niveau",
           "apres": [
             "trous"
           ],
-          "commentaire": "Laisser sécher le béton au moins 24 à 48 h avant de fixer les panneaux"
+          "commentaire": "Béton de scellement non chiffré : ajoute la ligne avec le prix de ton fournisseur. Laisser sécher 24 à 48 h"
         },
         {
           "id": "panneaux",
           "nom": "Pose des panneaux",
-          "duree_jours": 1,
-          "effectif": 2,
-          "materiel": "Panneaux, fixations, visseuse",
-          "apres": [
-            "scellement"
-          ]
-        },
-        {
-          "id": "portillon",
-          "nom": "Pose du portillon",
           "duree_jours": 0.5,
           "effectif": 2,
-          "materiel": "Portillon, serrure",
+          "materiel": "Fixations, visseuse",
           "apres": [
             "scellement"
-          ]
+          ],
+          "commentaire": "Pose : 15 à 35 €/ml (Ootravaux) ; ici 32 h au total soit 37 €/ml",
+          "source": "cloture_pose"
         },
         {
           "id": "controle",
@@ -981,93 +1136,64 @@
           "effectif": 1,
           "materiel": "",
           "apres": [
-            "panneaux",
-            "portillon"
+            "panneaux"
           ]
+        }
+      ],
+      "fournitures": [
+        {
+          "nom": "Panneaux rigides 1,53 m + poteaux + fixations",
+          "quantite": 30,
+          "unite": "ml",
+          "prix_unitaire_ht": 35,
+          "calcul": "Milieu de 25 à 45 €/ml",
+          "source": "cloture_prix"
         }
       ]
     },
     {
       "id": "allee-gravier",
-      "nom": "Création d'une allée en gravier stabilisé (env. 20 m)",
+      "nom": "Création d'une allée en gravier stabilisé",
+      "quantite": {
+        "valeur": 30,
+        "unite": "m²",
+        "description": "Allée de 15 m × 2 m, dalles alvéolées avec géotextile intégré"
+      },
+      "prix_marche": {
+        "min": 36,
+        "max": 62,
+        "unite": "m²",
+        "source": "gravier_marche"
+      },
       "taches": [
         {
-          "id": "reperage",
-          "nom": "Repérage et vérification des réseaux",
+          "id": "implantation",
+          "nom": "Implantation et piquetage",
           "duree_jours": 0.5,
           "effectif": 1,
-          "materiel": "",
-          "apres": []
-        },
-        {
-          "id": "implantation",
-          "nom": "Implantation et piquetage de l'allée",
-          "duree_jours": 0.5,
-          "effectif": 2,
-          "materiel": "Cordeau, piquets, niveau laser",
-          "apres": [
-            "reperage"
-          ]
+          "materiel": "Cordeau, piquets, niveau",
+          "apres": [],
+          "commentaire": "Forfait d'organisation (estimation, à valider avec ton expérience)",
+          "fixe": true
         },
         {
           "id": "decaissement",
-          "nom": "Décaissement",
-          "duree_jours": 1,
+          "nom": "Décaissement et évacuation des terres",
+          "duree_jours": 0.5,
           "effectif": 2,
-          "materiel": "Mini-pelle, brouettes",
+          "materiel": "Mini-pelle (location), remorque",
           "apres": [
             "implantation"
-          ],
-          "commentaire": "Estimation à vérifier : sur environ 20 cm de profondeur"
+          ]
         },
         {
-          "id": "evacuation",
-          "nom": "Évacuation des terres",
+          "id": "pose",
+          "nom": "Pose des dalles alvéolées, remplissage et compactage",
           "duree_jours": 0.5,
           "effectif": 2,
-          "materiel": "Camion benne ou remorque",
+          "materiel": "Plaque vibrante, râteaux",
           "apres": [
             "decaissement"
-          ]
-        },
-        {
-          "id": "bordures",
-          "nom": "Pose des bordures",
-          "effectif": 2,
-          "materiel": "Bordures, béton, maillet",
-          "apres": [
-            "decaissement"
-          ],
-          "sous_taches": [
-            {
-              "nom": "Mise en place et réglage des bordures",
-              "duree_jours": 0.5
-            },
-            {
-              "nom": "Scellement des bordures",
-              "duree_jours": 0.5
-            }
-          ]
-        },
-        {
-          "id": "fondation",
-          "nom": "Géotextile et couche de fondation compactée",
-          "duree_jours": 0.5,
-          "effectif": 2,
-          "materiel": "Géotextile, grave, plaque vibrante",
-          "apres": [
-            "bordures",
-            "evacuation"
-          ]
-        },
-        {
-          "id": "finition",
-          "nom": "Couche de gravier stabilisé et compactage",
-          "duree_jours": 0.5,
-          "effectif": 2,
-          "materiel": "Stabilisé, nids d'abeille, plaque vibrante",
-          "apres": [
-            "fondation"
           ]
         },
         {
@@ -1077,8 +1203,36 @@
           "effectif": 1,
           "materiel": "",
           "apres": [
-            "finition"
+            "pose"
           ]
+        }
+      ],
+      "fournitures": [
+        {
+          "nom": "Gravier stabilisé et dalles alvéolées",
+          "quantite": 30,
+          "unite": "m²",
+          "prix_unitaire_ht": 20,
+          "calcul": "Milieu de 5 à 35 €/m²",
+          "source": "gravier_prix"
+        },
+        {
+          "nom": "Location d'une mini-pelle 1,5 t",
+          "quantite": 1,
+          "unite": "jour",
+          "prix_unitaire_ht": 182,
+          "calcul": "1 jour pour le décaissement",
+          "source": "minipelle",
+          "selon_tache": "decaissement"
+        },
+        {
+          "nom": "Évacuation des déchets",
+          "quantite": 1,
+          "unite": "forfait",
+          "prix_unitaire_ht": 50,
+          "calcul": "Forfait unique de l'entreprise, quelle que soit la quantité",
+          "source": "tarif_evacuation",
+          "fixe": true
         }
       ]
     }

@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Chantier Planner — Planification de chantiers paysagers</title>
-<meta name="description" content="Planification de chantiers paysagers : tâches, durées, jours ouvrés et export calendrier.">
+<meta name="description" content="Planification de chantiers paysagers : tâches, durées, jours ouvrés, devis et export calendrier.">
 <meta name="theme-color" content="#2f6b3a">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" href="icon-192.png">
@@ -13,130 +13,85 @@
 <meta name="apple-mobile-web-app-title" content="Chantier Planner">
 <style>
   :root {
-    --vert: #2f6b3a;
-    --vert-fonce: #1f4a28;
-    --vert-clair: #e8f2e9;
-    --fond: #f6f7f4;
-    --carte: #ffffff;
-    --texte: #1d241e;
-    --gris: #5d6a60;
-    --bord: #d7ddd5;
-    --rouge: #b3261e;
-    --rouge-clair: #fdecea;
-    --orange: #8a5a00;
-    --orange-clair: #fff4dc;
+    --vert: #2f6b3a; --vert-fonce: #1f4a28; --vert-clair: #e8f2e9;
+    --fond: #f6f7f4; --carte: #ffffff; --texte: #1d241e; --gris: #5d6a60; --bord: #d7ddd5;
+    --rouge: #b3261e; --rouge-clair: #fdecea; --orange: #8a5a00; --orange-clair: #fff4dc;
     --rayon: 10px;
   }
   * { box-sizing: border-box; }
-  body {
-    margin: 0;
-    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
-    background: var(--fond);
-    color: var(--texte);
-    line-height: 1.45;
-    font-size: 16px;
-  }
-  header {
-    background: var(--vert);
-    color: #fff;
-    padding: 14px 16px;
-    display: flex;
-    align-items: center;
-    gap: 12px;
-  }
-  header img { width: 40px; height: 40px; border-radius: 8px; background: #fff; }
+  body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    background: var(--fond); color: var(--texte); line-height: 1.45; font-size: 16px; }
+  header { background: var(--vert); color: #fff; padding: 14px 16px; display: flex; align-items: center; gap: 12px; }
+  header img { width: 40px; height: 40px; border-radius: 8px; }
   header h1 { font-size: 1.25rem; margin: 0; }
   header p { margin: 0; font-size: .85rem; opacity: .85; }
-  main { max-width: 1000px; margin: 0 auto; padding: 16px; }
-  section.carte {
-    background: var(--carte);
-    border: 1px solid var(--bord);
-    border-radius: var(--rayon);
-    padding: 16px;
-    margin-bottom: 16px;
-  }
+  nav.onglets { display: flex; gap: 4px; background: var(--vert-fonce); padding: 0 12px; position: sticky; top: 0; z-index: 5; overflow-x: auto; }
+  nav.onglets button { background: transparent; color: #cfe3d2; border-radius: 0; padding: 12px 14px; border-bottom: 3px solid transparent; white-space: nowrap; font-weight: 600; }
+  nav.onglets button:hover { background: rgba(255,255,255,.08); }
+  nav.onglets button.actif { color: #fff; border-bottom-color: #e89a2c; }
+  main { max-width: 960px; margin: 0 auto; padding: 16px; }
+  section.carte { background: var(--carte); border: 1px solid var(--bord); border-radius: var(--rayon); padding: 16px; margin-bottom: 16px; }
   h2 { font-size: 1.1rem; margin: 0 0 12px; color: var(--vert-fonce); }
   h3 { font-size: 1rem; margin: 16px 0 8px; }
   label { display: block; font-size: .85rem; color: var(--gris); margin-bottom: 4px; }
-  input, select, button { font: inherit; }
-  input[type=text], input[type=date], input[type=number], input[type=email], input[type=tel], select {
-    width: 100%;
-    padding: 9px 10px;
-    border: 1px solid var(--bord);
-    border-radius: 8px;
-    background: #fff;
-    color: var(--texte);
-  }
-  input:focus, select:focus, button:focus-visible { outline: 2px solid var(--vert); outline-offset: 1px; }
-  .grille { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
-  button {
-    border: none;
-    border-radius: 8px;
-    padding: 10px 16px;
-    cursor: pointer;
-    background: var(--vert);
-    color: #fff;
-    font-weight: 600;
-  }
+  input, select, button, textarea { font: inherit; }
+  input[type=text], input[type=date], input[type=number], input[type=tel], select, textarea {
+    width: 100%; padding: 9px 10px; border: 1px solid var(--bord); border-radius: 8px; background: #fff; color: var(--texte); }
+  input:focus, select:focus, textarea:focus, button:focus-visible { outline: 2px solid var(--vert); outline-offset: 1px; }
+  .grille { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+  button { border: none; border-radius: 8px; padding: 10px 16px; cursor: pointer; background: var(--vert); color: #fff; font-weight: 600; }
   button:hover { background: var(--vert-fonce); }
   button.secondaire { background: #fff; color: var(--vert-fonce); border: 1px solid var(--vert); }
   button.secondaire:hover { background: var(--vert-clair); }
   button.petit { padding: 4px 10px; font-size: .85rem; }
+  button.grand { width: 100%; padding: 14px; font-size: 1.05rem; }
+  button:disabled { opacity: .45; cursor: default; }
   .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+  .discret { color: var(--gris); font-size: .88rem; }
+  .vide { color: var(--gris); font-style: italic; }
+  a { color: var(--vert-fonce); }
 
-  /* Tâches */
-  .tache {
-    border: 1px solid var(--bord);
-    border-radius: 8px;
-    padding: 12px;
-    margin-bottom: 10px;
-    display: grid;
-    grid-template-columns: auto 1fr;
-    gap: 4px 12px;
-  }
-  .tache.exclue { opacity: .5; background: #fafafa; }
-  .tache input[type=checkbox] { width: 22px; height: 22px; margin-top: 2px; accent-color: var(--vert); }
-  .tache .titre { font-weight: 600; }
-  .tache .meta { font-size: .85rem; color: var(--gris); }
-  .tache .commentaire { font-size: .85rem; color: var(--orange); font-style: italic; }
-  .tache .champs { grid-column: 2; display: flex; flex-wrap: wrap; gap: 10px; margin-top: 6px; }
-  .tache .champs > div { width: 130px; }
-  .sous-taches { grid-column: 2; margin-top: 6px; padding-left: 10px; border-left: 3px solid var(--vert-clair); }
-  .sous-tache { display: flex; align-items: center; gap: 8px; margin: 4px 0; font-size: .9rem; }
-  .sous-tache span { flex: 1; }
-  .sous-tache input { width: 90px !important; }
-  .total {
-    font-size: 1.05rem;
-    font-weight: 700;
-    background: var(--vert-clair);
-    padding: 10px 12px;
-    border-radius: 8px;
-  }
+  /* Fiche du chantier */
+  .quantite { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; margin-top: 12px; padding: 10px 12px; border: 2px solid var(--vert); border-radius: 8px; background: #fbfdfb; }
+  .quantite label { margin: 0; font-size: .95rem; font-weight: 600; color: var(--vert-fonce); }
+  .quantite input { width: 120px; font-size: 1.05rem; font-weight: 700; text-align: right; }
+  .quantite .unite { font-weight: 700; }
+  .quantite small { flex-basis: 100%; color: var(--gris); }
+  .fiche { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); margin-top: 12px; }
+  .chiffre { background: var(--vert-clair); border-radius: 8px; padding: 10px 12px; }
+  .chiffre span { display: block; font-size: .8rem; color: var(--gris); }
+  .chiffre strong { font-size: 1.15rem; color: var(--vert-fonce); }
+  .marche { margin-top: 10px; padding: 8px 12px; border-radius: 8px; font-size: .92rem; }
+  .marche.ok { background: var(--vert-clair); color: var(--vert-fonce); }
+  .marche.hors { background: var(--orange-clair); color: var(--orange); }
+  .marche.aucun { background: #f1f1ef; color: var(--gris); }
 
-  /* Dates d'indisponibilité */
+  /* Liste compacte des tâches */
+  .ligne-tache { display: grid; grid-template-columns: 26px 1fr 84px 72px; gap: 8px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--bord); }
+  .ligne-tache:last-child { border-bottom: none; }
+  .ligne-tache.entete { font-size: .78rem; color: var(--gris); padding-top: 0; }
+  .ligne-tache.exclue .nom-tache { text-decoration: line-through; color: var(--gris); }
+  .ligne-tache input[type=checkbox] { width: 20px; height: 20px; accent-color: var(--vert); }
+  .ligne-tache input[type=number] { padding: 6px; text-align: center; }
+  .nom-tache { font-weight: 600; font-size: .95rem; }
+  .nom-tache small { display: block; font-weight: 400; color: var(--gris); font-size: .8rem; }
+  .nom-tache small.note { color: var(--orange); font-style: italic; }
+  .sous { grid-column: 2 / 5; display: grid; grid-template-columns: 1fr 84px 72px; gap: 8px; align-items: center; font-size: .85rem; color: var(--gris); }
+  .total { font-weight: 700; background: var(--vert-clair); padding: 10px 12px; border-radius: 8px; margin-top: 10px; }
+
+  /* Dates */
   .puces { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
-  .puce {
-    background: var(--vert-clair);
-    border-radius: 999px;
-    padding: 4px 6px 4px 12px;
-    font-size: .85rem;
-    display: inline-flex; align-items: center; gap: 6px;
-  }
+  .puce { background: var(--vert-clair); border-radius: 999px; padding: 4px 6px 4px 12px; font-size: .85rem; display: inline-flex; align-items: center; gap: 6px; }
   .puce button { background: transparent; color: var(--rouge); padding: 0 6px; font-size: 1rem; }
   .ligne { display: flex; gap: 8px; align-items: flex-end; }
   .ligne > div { flex: 1; }
+  details > summary { cursor: pointer; font-weight: 600; color: var(--vert-fonce); margin: 12px 0 4px; }
 
   /* Messages */
-  .alerte, .info, .avert {
-    border-radius: 8px;
-    padding: 10px 12px;
-    margin: 10px 0;
-    font-size: .95rem;
-  }
+  .alerte, .info, .avert { border-radius: 8px; padding: 10px 12px; margin: 10px 0; font-size: .95rem; }
   .alerte { background: var(--rouge-clair); color: var(--rouge); border: 1px solid #f2b8b5; font-weight: 600; }
   .avert { background: var(--orange-clair); color: var(--orange); border: 1px solid #f0d28c; }
   .info { background: var(--vert-clair); color: var(--vert-fonce); border: 1px solid #c4dcc7; }
-  .vide { color: var(--gris); font-style: italic; }
 
   /* Tableaux */
   .tableau-defilant { overflow-x: auto; }
@@ -144,56 +99,39 @@
   th, td { border-bottom: 1px solid var(--bord); padding: 8px 6px; text-align: left; vertical-align: top; }
   th { background: var(--vert-clair); color: var(--vert-fonce); font-weight: 600; }
   td.date { white-space: nowrap; font-weight: 600; }
+  .num, .montant { text-align: right; white-space: nowrap; }
   .tag { display: inline-block; background: #eef1ec; border-radius: 6px; padding: 2px 8px; margin: 2px 0; }
   .tag small { color: var(--gris); }
   .resume-fin { font-size: 1.1rem; font-weight: 700; }
+  ul.hyp { margin: 8px 0 0; padding-left: 20px; font-size: .9rem; }
 
-  details.hypotheses {
-    border: 1px dashed var(--vert);
-    border-radius: 8px;
-    padding: 10px 12px;
-    background: #fbfdfb;
-    margin-top: 12px;
-  }
-  details.hypotheses summary { cursor: pointer; font-weight: 600; color: var(--vert-fonce); }
-  details.hypotheses ul { margin: 8px 0 0; padding-left: 20px; font-size: .92rem; }
-
-  #hors-ligne {
-    position: fixed; bottom: 12px; left: 50%; transform: translateX(-50%);
-    background: #333; color: #fff; padding: 8px 16px; border-radius: 999px;
-    font-size: .85rem; z-index: 10; display: none;
-    box-shadow: 0 2px 8px rgba(0,0,0,.25);
-  }
-  footer { text-align: center; font-size: .8rem; color: var(--gris); padding: 16px; }
-
-  /* Onglets */
-  nav.onglets {
-    display: flex; gap: 4px; background: var(--vert-fonce); padding: 0 12px;
-    position: sticky; top: 0; z-index: 5; overflow-x: auto;
-  }
-  nav.onglets button {
-    background: transparent; color: #cfe3d2; border-radius: 0; padding: 12px 14px;
-    border-bottom: 3px solid transparent; white-space: nowrap;
-  }
-  nav.onglets button:hover { background: rgba(255,255,255,.08); }
-  nav.onglets button.actif { color: #fff; border-bottom-color: #e89a2c; }
+  /* Devis */
+  .lignes-devis td { vertical-align: middle; }
+  .lignes-devis input { padding: 6px 8px !important; }
+  .lignes-devis input.q { width: 80px; text-align: right; }
+  .lignes-devis input.u { width: 70px; }
+  .lignes-devis input.p { width: 95px; text-align: right; }
+  .lignes-devis .calc { display: block; font-size: .78rem; color: var(--gris); }
+  .lignes-devis tr.groupe td { background: #f4f6f2; font-weight: 700; color: var(--vert-fonce); }
+  .totaux { margin-left: auto; width: min(360px, 100%); margin-top: 10px; }
+  .totaux td { border: none; padding: 4px 6px; }
+  .totaux tr.ttc td { font-size: 1.15rem; font-weight: 700; border-top: 2px solid var(--vert-fonce); color: var(--vert-fonce); }
+  .icone { background: #fff; color: var(--vert-fonce); border: 1px solid var(--bord); padding: 4px 9px; min-width: 34px; font-weight: 700; }
+  .icone:hover { background: var(--vert-clair); }
+  .icone.danger { color: var(--rouge); }
+  .icone.danger:hover { background: var(--rouge-clair); }
+  .icone:disabled { opacity: .35; cursor: default; background: #fff; }
+  ol.sources { font-size: .85rem; padding-left: 20px; margin: 6px 0 0; }
+  ol.sources li { margin-bottom: 4px; }
+  #devis-imprimable { display: none; }
 
   /* Éditeur de bibliothèque */
   .barre-chantier { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-end; }
   .barre-chantier > div { flex: 1 1 260px; }
   .ed-tache { border: 1px solid var(--bord); border-radius: 8px; padding: 12px; margin-bottom: 12px; background: #fff; }
-  .ed-tache.erreur { border-color: var(--rouge); }
   .ed-entete { display: flex; gap: 8px; align-items: center; }
-  .ed-entete .num { font-weight: 700; color: var(--vert-fonce); min-width: 1.6em; }
+  .ed-entete .num { font-weight: 700; color: var(--vert-fonce); min-width: 1.6em; text-align: left; }
   .ed-entete input { flex: 1; font-weight: 600; }
-  .icone {
-    background: #fff; color: var(--vert-fonce); border: 1px solid var(--bord);
-    padding: 6px 10px; min-width: 38px; font-weight: 700;
-  }
-  .icone:hover { background: var(--vert-clair); }
-  .icone.danger { color: var(--rouge); }
-  .icone.danger:hover { background: var(--rouge-clair); }
-  .icone:disabled { opacity: .35; cursor: default; background: #fff; }
   .ed-grille { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); margin-top: 10px; }
   .pas { display: flex; align-items: stretch; }
   .pas button { padding: 6px 12px; border-radius: 0; }
@@ -210,62 +148,51 @@
   .etat-brouillon { font-size: .9rem; font-weight: 600; }
   .etat-brouillon.non-enregistre { color: var(--orange); }
   .etat-brouillon.enregistre { color: var(--vert); }
-  .barre-actions-ed {
-    position: sticky; bottom: 0; background: var(--fond); padding: 10px 0;
-    border-top: 1px solid var(--bord); z-index: 4;
-  }
+  .barre-actions-ed { position: sticky; bottom: 0; background: var(--fond); padding: 10px 0; border-top: 1px solid var(--bord); z-index: 4; }
   ol.publier { margin: 6px 0 0; padding-left: 20px; }
-  [hidden] { display: none !important; }
 
-  /* Devis */
-  .lignes-devis input { padding: 6px 8px !important; }
-  .lignes-devis td { vertical-align: middle; }
-  .lignes-devis .num { width: 90px; text-align: right; }
-  .lignes-devis .unite { width: 80px; }
-  .montant { text-align: right; white-space: nowrap; }
-  #apercu-devis {
-    background: #fff; border: 1px solid var(--bord); border-radius: var(--rayon);
-    padding: 32px; margin-bottom: 16px; font-size: .92rem; color: #111;
-  }
-  .dv-entete { display: flex; justify-content: space-between; gap: 24px; flex-wrap: wrap; }
-  .dv-entete h1 { font-size: 1.6rem; margin: 0 0 4px; color: var(--vert-fonce); letter-spacing: .04em; }
-  .dv-bloc { border: 1px solid var(--bord); border-radius: 8px; padding: 10px 14px; min-width: 240px; }
-  .dv-bloc strong { display: block; margin-bottom: 2px; }
-  .dv-objet { margin: 20px 0 12px; padding: 10px 14px; background: var(--vert-clair); border-radius: 8px; }
-  #apercu-devis table th { background: var(--vert-fonce); color: #fff; }
-  #apercu-devis td.sous { color: #555; font-size: .85rem; padding-top: 0; border-bottom: 1px solid var(--bord); }
-  .dv-totaux { margin-left: auto; margin-top: 12px; width: min(340px, 100%); }
-  .dv-totaux td { border: none; padding: 4px 6px; }
-  .dv-totaux tr.ttc td { font-size: 1.1rem; font-weight: 700; border-top: 2px solid var(--vert-fonce); color: var(--vert-fonce); }
-  .dv-conditions { margin-top: 20px; font-size: .85rem; color: #333; }
-  .dv-signatures { display: flex; gap: 24px; margin-top: 24px; flex-wrap: wrap; }
-  .dv-signatures > div { flex: 1 1 240px; border: 1px solid var(--bord); border-radius: 8px; padding: 10px 14px; min-height: 110px; font-size: .85rem; }
-  @media print {
-    body.imprime-devis header, body.imprime-devis nav.onglets, body.imprime-devis #bandeau-local,
-    body.imprime-devis #erreur-chargement, body.imprime-devis footer, body.imprime-devis #hors-ligne,
-    body.imprime-devis #vue-devis > :not(#apercu-devis) { display: none !important; }
-    body.imprime-devis { background: #fff; }
-    body.imprime-devis main { max-width: none; padding: 0; }
-    body.imprime-devis #apercu-devis { border: none; padding: 0; margin: 0; font-size: 10.5pt; }
-    body.imprime-devis #apercu-devis th { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-    body.imprime-devis .dv-objet { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-    body.imprime-devis #apercu-devis tr { break-inside: avoid; }
-    @page { margin: 14mm; }
-  }
+  #hors-ligne { position: fixed; bottom: 12px; left: 50%; transform: translateX(-50%); background: #333; color: #fff;
+    padding: 8px 16px; border-radius: 999px; font-size: .85rem; z-index: 10; display: none; box-shadow: 0 2px 8px rgba(0,0,0,.25); }
+  footer { text-align: center; font-size: .8rem; color: var(--gris); padding: 16px; }
+  [hidden] { display: none !important; }
 
   @media (max-width: 560px) {
     main { padding: 10px; }
     section.carte { padding: 12px; }
-    .tache .champs > div { width: calc(50% - 5px); }
+    .ligne-tache { grid-template-columns: 24px 1fr 70px 58px; gap: 6px; }
+    .sous { grid-template-columns: 1fr 70px 58px; }
     .barre-actions-ed { position: static; }
     nav.onglets button { padding: 12px 10px; font-size: .9rem; }
-    .barre-chantier button { flex: 1 1 auto; }
   }
+
+  /* Impression : seul le bloc demandé est imprimé */
   @media print {
-    header, nav.onglets, #bandeau-local, .actions, #hors-ligne, #section-chantier, #section-infos, #section-dates, footer, .no-print { display: none !important; }
-    section.carte { border: none; padding: 0; }
-    details.hypotheses { display: block; }
+    body { background: #fff; }
+    header, nav.onglets, footer, #hors-ligne, #bandeau-local, #erreur-chargement { display: none !important; }
+    main { max-width: none; padding: 0; }
+    body.imprime-planning #vue-planifier > :not(#section-planning),
+    body.imprime-planning #vue-devis, body.imprime-planning #vue-bibliotheque,
+    body.imprime-planning #section-planning .actions { display: none !important; }
+    body.imprime-planning #vue-planifier { display: block !important; }
+    body.imprime-planning section.carte { border: none; padding: 0; }
+    body.imprime-devis #vue-planifier, body.imprime-devis #vue-bibliotheque,
+    body.imprime-devis #vue-devis > :not(#devis-imprimable) { display: none !important; }
+    body.imprime-devis #vue-devis { display: block !important; }
+    body.imprime-devis #devis-imprimable { display: block !important; font-size: 10.5pt; color: #111; }
+    th { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    tr { break-inside: avoid; }
+    @page { margin: 14mm; }
   }
+  /* Mise en page du devis imprimé */
+  .dv-entete { display: flex; justify-content: space-between; gap: 24px; flex-wrap: wrap; }
+  .dv-entete h1 { font-size: 1.6rem; margin: 0 0 4px; color: var(--vert-fonce); letter-spacing: .04em; }
+  .dv-bloc { border: 1px solid var(--bord); border-radius: 8px; padding: 10px 14px; min-width: 230px; }
+  .dv-bloc strong { display: block; margin-bottom: 2px; }
+  .dv-objet { margin: 18px 0 12px; padding: 10px 14px; background: var(--vert-clair); border-radius: 8px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  #devis-imprimable th { background: var(--vert-fonce); color: #fff; }
+  .dv-conditions { margin-top: 18px; font-size: .85rem; }
+  .dv-signatures { display: flex; gap: 24px; margin-top: 22px; }
+  .dv-signatures > div { flex: 1; border: 1px solid var(--bord); border-radius: 8px; padding: 10px 14px; min-height: 100px; font-size: .85rem; }
 </style>
 </head>
 <body>
@@ -274,180 +201,137 @@
   <img src="icon-192.png" alt="">
   <div>
     <h1>Chantier Planner</h1>
-    <p>Planification de chantiers paysagers</p>
+    <p>Planification et devis de chantiers paysagers</p>
   </div>
 </header>
 
 <nav class="onglets" aria-label="Navigation">
-  <button type="button" class="actif" data-vue="planifier">📅 Planifier un chantier</button>
+  <button type="button" class="actif" data-vue="planifier">📅 Planifier</button>
   <button type="button" data-vue="devis">🧾 Devis</button>
-  <button type="button" data-vue="bibliotheque">✏️ Modifier la bibliothèque</button>
+  <button type="button" data-vue="bibliotheque">✏️ Bibliothèque</button>
 </nav>
 
 <main>
   <div id="erreur-chargement"></div>
   <div id="bandeau-local"></div>
 
+<!-- =============== PLANIFIER =============== -->
 <div id="vue-planifier">
-
-  <!-- 1. Choix du chantier -->
   <section class="carte" id="section-chantier">
-    <h2>1. Type de chantier</h2>
-    <label for="choix-chantier">Chantier à planifier</label>
-    <select id="choix-chantier" disabled>
-      <option>Chargement de chantiers.json…</option>
-    </select>
+    <h2>1. Chantier</h2>
+    <select id="choix-chantier" disabled aria-label="Chantier à planifier"><option>Chargement de chantiers.json…</option></select>
+    <div id="zone-quantite"></div>
+    <div id="fiche-chantier"></div>
   </section>
 
-  <!-- 2. Entreprise et client -->
-  <section class="carte" id="section-infos">
-    <h2>2. Entreprise et client</h2>
-    <div class="info">Données fictives uniquement : ce site est public.</div>
-    <div class="grille">
-      <div><label for="entreprise-nom">Entreprise</label><input type="text" id="entreprise-nom" placeholder="Ex. : Paysages du Sud (fictif)"></div>
-      <div><label for="entreprise-resp">Responsable de chantier</label><input type="text" id="entreprise-resp" placeholder="Ex. : Chef d'équipe"></div>
-      <div><label for="client-nom">Client</label><input type="text" id="client-nom" placeholder="Ex. : M. Dupont (fictif)"></div>
-      <div><label for="client-adresse">Adresse du chantier</label><input type="text" id="client-adresse" placeholder="Ex. : 1 rue des Oliviers, 34000"></div>
-      <div><label for="client-tel">Téléphone client</label><input type="tel" id="client-tel" placeholder="Ex. : 06 00 00 00 00"></div>
-    </div>
-  </section>
-
-  <!-- 3. Tâches -->
   <section class="carte" id="section-taches">
-    <h2>3. Tâches du chantier</h2>
-    <p class="meta" style="color:var(--gris);font-size:.9rem;margin-top:0">
-      Cochez les tâches à réaliser et ajustez durées (en jours, par pas de 0,5) et effectifs. Ces modifications
-      ne changent pas le fichier <code>chantiers.json</code>.
-    </p>
+    <h2>2. Tâches <span class="discret" style="font-weight:400">— décochez ou ajustez si besoin</span></h2>
     <div id="liste-taches"><p class="vide">Aucun chantier chargé.</p></div>
-    <div class="total" id="total">Total : —</div>
-    <div class="actions">
-      <button class="secondaire" id="btn-reinitialiser" type="button">Revenir aux valeurs de la bibliothèque</button>
-    </div>
+    <div class="total" id="total">—</div>
+    <div class="actions"><button class="secondaire petit" id="btn-reinitialiser" type="button">↺ Revenir aux valeurs de la bibliothèque</button></div>
   </section>
 
-  <!-- 4. Dates et équipe -->
   <section class="carte" id="section-dates">
-    <h2>4. Dates et équipe</h2>
+    <h2>3. Dates et équipe</h2>
     <div class="grille">
       <div><label for="date-debut">Date de début</label><input type="date" id="date-debut"></div>
+      <div><label for="effectif-dispo">Personnes dans l'équipe</label><input type="number" id="effectif-dispo" min="1" step="1" value="2"></div>
       <div><label for="date-limite">Date limite (facultative)</label><input type="date" id="date-limite"></div>
-      <div><label for="effectif-dispo">Effectif disponible dans l'équipe</label><input type="number" id="effectif-dispo" min="1" step="1" value="2"></div>
     </div>
-    <h3>Jours d'indisponibilité</h3>
-    <div class="ligne">
-      <div><label for="date-indispo">Ajouter une date</label><input type="date" id="date-indispo"></div>
-      <button type="button" id="btn-ajout-indispo">Ajouter</button>
-    </div>
-    <div class="puces" id="liste-indispo"></div>
-    <div class="actions">
-      <button type="button" id="btn-calculer">Calculer / recalculer le planning</button>
-    </div>
+    <details>
+      <summary>Jours d'indisponibilité (<span id="nb-indispo">0</span>)</summary>
+      <div class="ligne">
+        <div><label for="date-indispo">Ajouter une date</label><input type="date" id="date-indispo"></div>
+        <button type="button" id="btn-ajout-indispo">Ajouter</button>
+      </div>
+      <div class="puces" id="liste-indispo"></div>
+    </details>
+    <div class="actions"><button type="button" class="grand" id="btn-calculer">Calculer le planning</button></div>
   </section>
 
-  <!-- 5. Planning -->
   <section class="carte" id="section-planning">
-    <h2>5. Planning</h2>
+    <h2>4. Planning</h2>
     <div id="messages-planning"></div>
     <div id="resultat-planning"><p class="vide">Cliquez sur « Calculer le planning ».</p></div>
-    <div class="actions no-print">
-      <button type="button" id="btn-ics" disabled>Exporter le planning (.ics)</button>
-      <button type="button" class="secondaire" id="btn-imprimer" disabled>Imprimer</button>
+    <div class="actions">
+      <button type="button" id="btn-ics" disabled>📅 Exporter vers mon agenda (.ics)</button>
+      <button type="button" class="secondaire" id="btn-devis-depuis-planning">🧾 Voir le devis</button>
+      <button type="button" class="secondaire" id="btn-imprimer" disabled>🖨 Imprimer</button>
     </div>
-    <details class="hypotheses" id="hypotheses" open>
+    <details>
       <summary>Hypothèses de calcul</summary>
-      <ul id="liste-hypotheses"></ul>
+      <ul class="hyp" id="liste-hypotheses"></ul>
     </details>
   </section>
-</div><!-- fin vue-planifier -->
+</div>
 
 <!-- =============== DEVIS =============== -->
 <div id="vue-devis" hidden>
+  <section class="carte" id="section-infos">
+    <h2>Client et entreprise</h2>
+    <div class="info" style="margin-top:0">Données fictives uniquement pour vos essais : le site est public (ces informations restent dans votre navigateur).</div>
+    <div class="grille">
+      <div><label for="client-nom">Client</label><input type="text" id="client-nom" placeholder="Ex. : M. Martin (fictif)"></div>
+      <div><label for="client-adresse">Adresse du chantier</label><input type="text" id="client-adresse" placeholder="Ex. : 1 rue des Oliviers, 34000"></div>
+      <div><label for="client-tel">Téléphone client</label><input type="tel" id="client-tel" placeholder="Ex. : 06 00 00 00 00"></div>
+      <div><label for="entreprise-nom">Votre entreprise</label><input type="text" id="entreprise-nom" placeholder="Ex. : Paysages du Sud (fictif)"></div>
+      <div><label for="entreprise-adresse">Adresse de l'entreprise</label><input type="text" id="entreprise-adresse" placeholder="Ex. : 12 chemin des Jardins"></div>
+      <div><label for="entreprise-siret">SIRET</label><input type="text" id="entreprise-siret" placeholder="Ex. : 000 000 000 00000 (fictif)"></div>
+    </div>
+  </section>
+
   <section class="carte">
-    <h2>Devis du chantier : <span id="dv-titre-chantier">—</span></h2>
-    <p style="margin-top:0;font-size:.92rem;color:var(--gris)">
-      Les lignes de main-d'œuvre viennent des tâches cochées dans l'onglet « Planifier » :
-      durée × effectif × heures par jour × taux horaire. Ajoutez vos fournitures, locations et frais, puis imprimez ou enregistrez en PDF.
+    <h2>Devis : <span id="dv-titre">—</span></h2>
+    <p class="discret" style="margin-top:0">
+      Main-d'œuvre = heures des tâches cochées dans « Planifier » × taux horaire.
+      Fournitures = quantités et prix moyens de la bibliothèque, avec leur source (modifiables).
     </p>
-    <div class="info">Utilisez uniquement des données fictives pour vos essais : le site est public (les informations saisies restent dans votre navigateur).</div>
-    <h3>Votre entreprise</h3>
-    <div class="grille">
-      <div><label for="dv-ent-adresse">Adresse de l'entreprise</label><input type="text" id="dv-ent-adresse" data-reglage="entAdresse" placeholder="Ex. : 12 chemin des Jardins, 34000 Montpellier"></div>
-      <div><label for="dv-ent-siret">SIRET</label><input type="text" id="dv-ent-siret" data-reglage="siret" placeholder="Ex. : 000 000 000 00000 (fictif)"></div>
-      <div><label for="dv-ent-contact">Téléphone / e-mail</label><input type="text" id="dv-ent-contact" data-reglage="contact" placeholder="Ex. : 04 00 00 00 00"></div>
-    </div>
-    <p style="font-size:.85rem;color:var(--gris);margin:8px 0 0">Nom de l'entreprise, client et adresse du chantier : à remplir dans l'onglet « Planifier » (section 2).</p>
-
-    <h3>Paramètres du devis</h3>
-    <div class="grille">
-      <div><label for="dv-numero">Numéro de devis</label><input type="text" id="dv-numero"></div>
-      <div><label for="dv-date">Date du devis</label><input type="date" id="dv-date"></div>
-      <div><label for="dv-validite">Validité (jours)</label><input type="number" id="dv-validite" data-reglage="validite" min="1" step="1"></div>
-      <div><label for="dv-taux">Taux horaire main-d'œuvre (€ HT / h)</label><input type="number" id="dv-taux" data-reglage="taux" min="0" step="0.5"></div>
-      <div><label for="dv-heures">Heures travaillées par jour et par personne</label><input type="number" id="dv-heures" data-reglage="heures" min="1" step="0.5"></div>
-      <div><label for="dv-tva">TVA (%)</label><input type="number" id="dv-tva" data-reglage="tva" min="0" step="0.1"></div>
-      <div><label for="dv-acompte">Acompte à la commande (%)</label><input type="number" id="dv-acompte" data-reglage="acompte" min="0" max="100" step="1"></div>
-    </div>
-  </section>
-
-  <section class="carte">
-    <h2>Main-d'œuvre (d'après les tâches)</h2>
     <div class="tableau-defilant"><table class="lignes-devis">
-      <thead><tr><th>Tâche</th><th>Durée</th><th>Effectif</th><th class="num">Heures</th><th class="num">Taux € HT/h</th><th class="montant">Total HT</th></tr></thead>
-      <tbody id="dv-mo"></tbody>
+      <thead><tr><th>Désignation</th><th class="num">Qté</th><th>Unité</th><th class="num">P.U. HT</th><th class="montant">Total HT</th><th></th></tr></thead>
+      <tbody id="dv-lignes"></tbody>
     </table></div>
-    <p style="font-size:.85rem;color:var(--gris)">Pour changer une durée ou un effectif, utilisez l'onglet « Planifier ». Le taux peut être modifié tâche par tâche (ex. : grimpeur-élagueur).</p>
+    <div class="actions" style="margin-top:8px"><button type="button" class="secondaire petit" id="dv-ajouter">+ Ajouter une ligne</button>
+      <button type="button" class="secondaire petit" id="dv-reset">↺ Valeurs d'origine</button></div>
+    <table class="totaux" id="dv-totaux"></table>
+    <div id="dv-marche"></div>
+    <details>
+      <summary>Réglages du devis</summary>
+      <div class="grille">
+        <div><label for="dv-taux">Taux horaire (€ HT/h)</label><input type="number" id="dv-taux" min="0" step="0.5"></div>
+        <div><label for="dv-tva">TVA (%)</label><input type="number" id="dv-tva" min="0" step="0.1"></div>
+        <div><label for="dv-acompte">Acompte (%)</label><input type="number" id="dv-acompte" min="0" max="100" step="1"></div>
+        <div><label for="dv-validite">Validité (jours)</label><input type="number" id="dv-validite" min="1" step="1"></div>
+        <div><label for="dv-numero">Numéro de devis</label><input type="text" id="dv-numero"></div>
+      </div>
+    </details>
+    <div class="actions"><button type="button" class="grand" id="dv-imprimer">🖨 Imprimer ou enregistrer le devis en PDF</button></div>
   </section>
 
   <section class="carte">
-    <h2>Fournitures, location de matériel et frais</h2>
-    <div class="tableau-defilant"><table class="lignes-devis">
-      <thead><tr><th>Désignation</th><th class="num">Quantité</th><th class="unite">Unité</th><th class="num">Prix unitaire € HT</th><th class="montant">Total HT</th><th></th></tr></thead>
-      <tbody id="dv-libres"></tbody>
-    </table></div>
-    <div class="actions">
-      <button type="button" class="secondaire" data-ajout="Fourniture">+ Fourniture</button>
-      <button type="button" class="secondaire" data-ajout="Location">+ Location de matériel</button>
-      <button type="button" class="secondaire" data-ajout="Déplacement">+ Déplacement</button>
-      <button type="button" class="secondaire" data-ajout="Évacuation">+ Évacuation des déchets</button>
-    </div>
+    <h2>D'où viennent les chiffres ?</h2>
+    <p class="discret" style="margin-top:0">Prix moyens publiés en France (fourchette → milieu retenu). Ils restent des estimations : vérifiez-les avec les tarifs de votre entreprise ou de vos fournisseurs.</p>
+    <ol class="sources" id="dv-sources"></ol>
   </section>
 
-  <section class="carte">
-    <h2>Conditions</h2>
-    <label for="dv-conditions">Conditions et mentions (modifiables)</label>
-    <textarea id="dv-conditions" data-reglage="conditions" rows="5" style="width:100%;font:inherit;padding:9px 10px;border:1px solid var(--bord);border-radius:8px"></textarea>
-    <div class="actions">
-      <button type="button" id="dv-imprimer">🖨 Imprimer / enregistrer en PDF</button>
-      <button type="button" class="secondaire" id="dv-reset">Réinitialiser les lignes du devis</button>
-    </div>
-  </section>
-
-  <h2 style="margin:8px 0">Aperçu du devis</h2>
-  <div id="apercu-devis"></div>
+  <div id="devis-imprimable"></div>
 </div>
 
-<!-- =============== ÉDITEUR DE BIBLIOTHÈQUE =============== -->
+<!-- =============== BIBLIOTHÈQUE =============== -->
 <div id="vue-bibliotheque" hidden>
   <section class="carte">
     <h2>Modifier la bibliothèque de chantiers</h2>
-    <p style="margin-top:0;font-size:.92rem;color:var(--gris)">
-      Modifiez les chantiers sans écrire de JSON. Les changements sont gardés dans ce navigateur pour tester tout de suite.
+    <p class="discret" style="margin-top:0">
+      Modifiez les tâches sans écrire de JSON. Les changements sont gardés dans ce navigateur pour tester tout de suite.
       Pour qu'ils soient visibles par tout le monde, téléchargez le fichier puis remplacez <code>chantiers.json</code> dans votre dépôt GitHub.
+      Les fournitures, prix et sources sont conservés tels quels.
     </p>
     <div class="barre-chantier">
-      <div>
-        <label for="ed-choix">Chantier à modifier</label>
-        <select id="ed-choix"></select>
-      </div>
+      <div><label for="ed-choix">Chantier à modifier</label><select id="ed-choix"></select></div>
       <button type="button" class="secondaire" id="ed-nouveau">+ Nouveau chantier</button>
       <button type="button" class="secondaire" id="ed-dupliquer">Dupliquer</button>
-      <button type="button" class="secondaire" id="ed-supprimer-chantier" style="color:var(--rouge);border-color:var(--rouge)">Supprimer ce chantier</button>
+      <button type="button" class="secondaire" id="ed-supprimer-chantier" style="color:var(--rouge);border-color:var(--rouge)">Supprimer</button>
     </div>
-    <div style="margin-top:12px">
-      <label for="ed-nom-chantier">Nom du chantier</label>
-      <input type="text" id="ed-nom-chantier">
-    </div>
+    <div style="margin-top:12px"><label for="ed-nom-chantier">Nom du chantier</label><input type="text" id="ed-nom-chantier"></div>
   </section>
 
   <section class="carte">
@@ -461,10 +345,10 @@
   <div class="barre-actions-ed">
     <div class="etat-brouillon" id="ed-etat"></div>
     <div class="actions" style="margin-top:8px">
-      <button type="button" id="ed-enregistrer">✔ Enregistrer et utiliser dans le planning</button>
-      <button type="button" class="secondaire" id="ed-telecharger">⬇ Télécharger le chantiers.json modifié</button>
-      <button type="button" class="secondaire" id="ed-importer">⬆ Importer un fichier JSON</button>
-      <button type="button" class="secondaire" id="ed-origine">↺ Revenir à la version d'origine</button>
+      <button type="button" id="ed-enregistrer">✔ Enregistrer et utiliser</button>
+      <button type="button" class="secondaire" id="ed-telecharger">⬇ Télécharger chantiers.json</button>
+      <button type="button" class="secondaire" id="ed-importer">⬆ Importer un fichier</button>
+      <button type="button" class="secondaire" id="ed-origine">↺ Version d'origine</button>
       <input type="file" id="ed-fichier" accept=".json,application/json" hidden>
     </div>
   </div>
@@ -473,47 +357,44 @@
     <h2>Publier la nouvelle version sur GitHub</h2>
     <p style="margin-top:0">Une page publiée sur GitHub Pages ne peut pas modifier elle-même vos fichiers. Pour que tout le monde voie vos modifications :</p>
     <ol class="publier">
-      <li>Cliquez sur « Télécharger le chantiers.json modifié ».</li>
+      <li>Cliquez sur « Télécharger chantiers.json ».</li>
       <li>Dans votre dépôt GitHub, ouvrez <code>chantiers.json</code> et cliquez sur le crayon ✏️.</li>
-      <li>Faites Ctrl + A, collez le contenu du fichier téléchargé, puis <em>Commit changes…</em> → <em>Commit changes</em>.<br>
-        <small>Ou bien : Add file → Upload files, déposez le fichier téléchargé (même nom), puis Commit changes.</small></li>
-      <li>Attendez la coche verte dans l'onglet Actions, puis ouvrez le site et faites Ctrl + F5.</li>
-      <li>Ensuite, cliquez ici sur « Revenir à la version d'origine » : l'application relira la version publiée.</li>
+      <li>Ctrl + A, collez le contenu du fichier téléchargé, puis <em>Commit changes…</em> → <em>Commit changes</em>.<br>
+        <small>Ou : Add file → Upload files, déposez le fichier téléchargé (même nom), puis Commit changes.</small></li>
+      <li>Attendez la coche verte dans l'onglet Actions, ouvrez le site et faites Ctrl + F5.</li>
+      <li>Cliquez ensuite ici sur « Version d'origine » : l'application relira la version publiée.</li>
     </ol>
   </section>
 </div>
 </main>
 
 <div id="hors-ligne" role="status">Vous êtes hors ligne — dernière version enregistrée utilisée</div>
-
-<footer>Chantier Planner — TP Vibe Coding BTSA Aménagements paysagers · Données fictives</footer>
+<footer>Chantier Planner — TP Vibe Coding BTSA Aménagements paysagers · Données fictives · Prix indicatifs sourcés</footer>
 
 <script>
 "use strict";
 
 /* =========================================================
-   Constantes
+   Constantes et état
    ========================================================= */
 const FICHIER_DONNEES = "chantiers.json";     // chemin relatif (GitHub Pages en sous-dossier)
-const DEMI_JOURNEES = [
-  { nom: "Matin", debut: "08:00", fin: "12:00", hDebut: 8, hFin: 12 },
-  { nom: "Après-midi", debut: "14:00", fin: "18:00", hDebut: 14, hFin: 18 }
-];
 const JOURS_SEMAINE = ["dimanche", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi"];
 const MOIS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"];
-const LIMITE_DEMI_JOURNEES = 4000; // sécurité anti-boucle infinie (~ 8 ans ouvrés)
+const LIMITE_DEMI_JOURNEES = 4000; // sécurité anti-boucle infinie
+const TARIFS_DEFAUT = { taux_horaire_ht: 35, heures_par_jour: 8, tva: 20 };
 
-/* =========================================================
-   État de l'application
-   ========================================================= */
 const etat = {
-  donnees: null,        // contenu de chantiers.json
+  donnees: null,        // bibliothèque utilisée (publiée ou modifiée localement)
+  origine: null,        // version publiée de chantiers.json
+  sourceLocale: false,
   chantier: null,       // copie modifiable du chantier choisi
-  indispos: [],         // dates "AAAA-MM-JJ"
-  planning: null        // dernier résultat calculé
+  indispos: [],
+  planning: null
 };
-
 const $ = (id) => document.getElementById(id);
+const euros = new Intl.NumberFormat("fr-FR", { style: "currency", currency: "EUR" });
+const nb = new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 2 });
+const arrondi2 = (x) => Math.round(x * 100) / 100;
 
 /* =========================================================
    Outils dates (toujours en heure locale)
@@ -585,6 +466,7 @@ function joursFeries(annee) {
 function nomFerie(d) {
   return joursFeries(d.getFullYear()).get(cle(d)) || null;
 }
+
 
 /* =========================================================
    Chargement de chantiers.json
@@ -715,10 +597,11 @@ async function chargerDonnees() {
   remplirListeChantiers();
 }
 
+
 /* =========================================================
    Bibliothèque modifiée gardée dans le navigateur
    ========================================================= */
-const CLE_STOCKAGE = "chantier-planner-bibliotheque";
+const CLE_STOCKAGE = "chantier-planner-bibliotheque-v2";
 
 function lireBibliothequeLocale() {
   try {
@@ -773,14 +656,14 @@ function validerBoucles(donnees) {
   return pb;
 }
 
+
 /* =========================================================
    Chantier et tâches
    ========================================================= */
 function remplirListeChantiers(idAGarder) {
   const sel = $("choix-chantier");
   sel.innerHTML = etat.donnees.chantiers
-    .map((c, i) => `<option value="${i}">${echapper(c.nom || c.id)}</option>`)
-    .join("");
+    .map((c, i) => `<option value="${i}">${echapper(c.nom || c.id)}</option>`).join("");
   sel.disabled = false;
   let index = 0;
   if (idAGarder) {
@@ -793,76 +676,156 @@ function remplirListeChantiers(idAGarder) {
 
 function choisirChantier(index) {
   const source = etat.donnees.chantiers[index];
-  // Copie modifiable : on ne touche jamais aux valeurs d'origine
   etat.chantier = {
     id: source.id,
     nom: source.nom,
+    quantite: source.quantite || null,
+    prix_marche: source.prix_marche || null,
+    prix_forfait: source.prix_forfait || null,
+    qteRef: source.quantite && source.quantite.valeur ? Number(source.quantite.valeur) : null,
+    qte: null,
+    fournitures: Array.isArray(source.fournitures) ? cloner(source.fournitures) : [],
     taches: source.taches.map((t) => ({
       id: t.id,
       nom: t.nom,
       materiel: t.materiel || "",
       commentaire: t.commentaire || "",
+      source: t.source || null,
+      fixe: !!t.fixe,
+      base: Array.isArray(t.sous_taches) && t.sous_taches.length ? null : Number(t.duree_jours),
       apres: Array.isArray(t.apres) ? t.apres.slice() : [],
       effectif: Number(t.effectif) || 1,
       incluse: true,
       sous_taches: Array.isArray(t.sous_taches) && t.sous_taches.length
-        ? t.sous_taches.map((s) => ({ nom: s.nom, duree_jours: Number(s.duree_jours) }))
-        : null,
+        ? t.sous_taches.map((s) => ({ nom: s.nom, duree_jours: Number(s.duree_jours), base: Number(s.duree_jours) })) : null,
       duree_jours: Array.isArray(t.sous_taches) && t.sous_taches.length ? null : Number(t.duree_jours)
     }))
   };
+  const c = etat.chantier;
+  if (c.qteRef) {
+    const memo = dv.quantites[c.id];
+    c.qte = memo > 0 ? memo : c.qteRef;
+  }
   etat.planning = null;
+  appliquerQuantite(false);
+  afficherZoneQuantite();
   afficherTaches();
   afficherResultatVide();
+}
+
+/* =========================================================
+   Quantité du chantier (m², ml, nombre d'arbres…)
+   Les tâches de travail et les fournitures sont proportionnelles ;
+   les tâches « fixes » (organisation) ne bougent pas.
+   ========================================================= */
+function coefQuantite() {
+  const c = etat.chantier;
+  return c.qteRef && c.qte ? c.qte / c.qteRef : 1;
+}
+function arrondiDemiJour(x) { return Math.max(0.5, Math.ceil(x * 2 - 1e-9) / 2); }
+
+function appliquerQuantite(regenererFournitures) {
+  const c = etat.chantier;
+  const k = coefQuantite();
+  c.taches.forEach((t) => {
+    if (t.sous_taches) t.sous_taches.forEach((s) => { s.duree_jours = t.fixe ? s.base : arrondiDemiJour(s.base * k); });
+    else t.duree_jours = t.fixe ? t.base : arrondiDemiJour(t.base * k);
+  });
+  if (regenererFournitures) dv.parChantier[c.id] = genererFournitures(dv.parChantier[c.id]);
+}
+
+/* Fournitures recalculées pour la quantité choisie (les prix modifiés et les lignes ajoutées sont gardés) */
+function genererFournitures(precedentes) {
+  const c = etat.chantier;
+  const k = coefQuantite();
+  const prec = Array.isArray(precedentes) ? precedentes : [];
+  const entiers = ["u", "kg", "jour", "jours"];
+  const lignes = c.fournitures.map((f, i) => {
+    let quantite, calcul = f.calcul || "";
+    if (f.fixe) {
+      quantite = f.quantite;
+    } else if (f.selon_tache) {
+      const t = tacheParId(f.selon_tache);
+      const jours = t ? Math.max(1, Math.ceil(dureeTache(t) - 1e-9)) : f.quantite;
+      quantite = jours;
+      calcul = `${jours} jour${jours > 1 ? "s" : ""} = durée de la tâche « ${t ? t.nom : f.selon_tache} »`;
+    } else if (Math.abs(k - 1) < 1e-9) {
+      quantite = f.quantite;
+    } else {
+      const q = f.quantite * k;
+      quantite = entiers.includes(String(f.unite).toLowerCase()) ? Math.ceil(q - 1e-9) : arrondi2(q);
+      calcul = `${calcul} → ajusté × ${nb.format(arrondi2(k))} pour ${nb.format(c.qte)} ${c.quantite.unite}`;
+    }
+    const avant = prec.find((p) => p.base_index === i);
+    return { ...cloner(f), quantite, calcul, base_index: i,
+      prix_unitaire_ht: avant ? avant.prix_unitaire_ht : f.prix_unitaire_ht,
+      nom: avant ? avant.nom : f.nom };
+  });
+  return lignes.concat(prec.filter((p) => p.ajout));
+}
+
+function afficherZoneQuantite() {
+  const c = etat.chantier;
+  const z = $("zone-quantite");
+  if (!c.qteRef) { z.innerHTML = ""; return; }
+  z.innerHTML = `<div class="quantite">
+      <label for="qte-chantier">Quantité du chantier</label>
+      <input type="number" id="qte-chantier" min="0.5" step="any" value="${c.qte}">
+      <span class="unite">${echapper(c.quantite.unite)}</span>
+      <button type="button" class="secondaire petit" id="qte-ref" ${c.qte === c.qteRef ? "hidden" : ""}>↺ ${nb.format(c.qteRef)} ${echapper(c.quantite.unite)}</button>
+      <small>Base de calcul : ${echapper(c.quantite.description || "")}. Les tâches de travail et les fournitures s'adaptent ; les tâches d'organisation restent fixes.</small>
+    </div>`;
+}
+
+function changerQuantite(v) {
+  const c = etat.chantier;
+  v = parseFloat(String(v).replace(",", "."));
+  if (!c.qteRef || !(v > 0)) return;
+  c.qte = v;
+  dv.quantites[c.id] = v;
+  appliquerQuantite(true);
+  sauverDevis();
+  const btn = $("qte-ref"); if (btn) btn.hidden = v === c.qteRef;
+  const champ = $("qte-chantier"); if (champ && document.activeElement !== champ) champ.value = v;
+  afficherTaches();
+  if (etat.planning) { afficherResultatVide(); $("messages-planning").innerHTML = `<div class="avert">La quantité a changé : recalculez le planning.</div>`; }
+  if (!$("vue-devis").hidden) renduDevis();
 }
 
 function dureeTache(t) {
   if (t.sous_taches) return t.sous_taches.reduce((s, st) => s + (Number(st.duree_jours) || 0), 0);
   return Number(t.duree_jours) || 0;
 }
-function tacheParId(id) {
-  return etat.chantier.taches.find((t) => t.id === id);
-}
+function tacheParId(id) { return etat.chantier.taches.find((t) => t.id === id); }
 
 function afficherTaches() {
   const zone = $("liste-taches");
-  zone.innerHTML = etat.chantier.taches.map((t, i) => {
-    const deps = t.apres.length
-      ? "Après : " + t.apres.map((d) => echapper((tacheParId(d) || { nom: d }).nom)).join(", ")
-      : "Aucune dépendance (peut commencer en premier)";
-    let html = `<div class="tache ${t.incluse ? "" : "exclue"}" data-i="${i}">
-      <input type="checkbox" data-champ="incluse" data-i="${i}" ${t.incluse ? "checked" : ""} aria-label="Réaliser ${echapper(t.nom)}">
-      <div>
-        <div class="titre">${echapper(t.nom)}</div>
-        <div class="meta">${deps}${t.materiel ? " · Matériel : " + echapper(t.materiel) : ""}</div>
-        ${t.commentaire ? `<div class="commentaire">${echapper(t.commentaire)}</div>` : ""}
-      </div>
-      <div class="champs">`;
-    if (t.sous_taches) {
-      html += `<div><label>Durée (somme)</label><input type="text" value="${joursTexte(dureeTache(t))}" disabled data-total="${i}"></div>`;
-    } else {
-      html += `<div><label for="d-${i}">Durée (jours)</label><input type="number" id="d-${i}" min="0.5" step="0.5" value="${t.duree_jours}" data-champ="duree" data-i="${i}"></div>`;
-    }
-    html += `<div><label for="e-${i}">Effectif (pers.)</label><input type="number" id="e-${i}" min="1" step="1" value="${t.effectif}" data-champ="effectif" data-i="${i}"></div>
-      </div>`;
-    if (t.sous_taches) {
-      html += `<div class="sous-taches">` + t.sous_taches.map((s, j) =>
-        `<div class="sous-tache"><span>↳ ${echapper(s.nom)}</span>
-          <input type="number" min="0.5" step="0.5" value="${s.duree_jours}" data-champ="sous" data-i="${i}" data-j="${j}" aria-label="Durée de ${echapper(s.nom)} en jours"> j</div>`
-      ).join("") + `</div>`;
-    }
-    html += `</div>`;
-    return html;
-  }).join("");
+  zone.innerHTML = `<div class="ligne-tache entete"><span></span><span>Tâche</span><span>Jours</span><span>Pers.</span></div>` +
+    etat.chantier.taches.map((t, i) => {
+      const deps = t.apres.length ? "après " + t.apres.map((d) => echapper((tacheParId(d) || { nom: d }).nom)).join(", ") : "pour commencer";
+      let html = `<div class="ligne-tache ${t.incluse ? "" : "exclue"}">
+        <input type="checkbox" data-champ="incluse" data-i="${i}" ${t.incluse ? "checked" : ""} aria-label="Réaliser ${echapper(t.nom)}">
+        <div class="nom-tache">${echapper(t.nom)}<small>${deps}${t.materiel ? " · " + echapper(t.materiel) : ""}</small>
+          ${t.commentaire ? `<small class="note">${echapper(t.commentaire)}</small>` : ""}</div>
+        ${t.sous_taches
+          ? `<input type="text" value="${nombreFr(dureeTache(t))}" disabled data-total="${i}" aria-label="Durée totale">`
+          : `<input type="number" min="0.5" step="0.5" value="${t.duree_jours}" data-champ="duree" data-i="${i}" aria-label="Durée de ${echapper(t.nom)} en jours">`}
+        <input type="number" min="1" step="1" value="${t.effectif}" data-champ="effectif" data-i="${i}" aria-label="Personnes pour ${echapper(t.nom)}">`;
+      if (t.sous_taches) {
+        html += t.sous_taches.map((s, j) => `<div class="sous"><span>↳ ${echapper(s.nom)}</span>
+          <input type="number" min="0.5" step="0.5" value="${s.duree_jours}" data-champ="sous" data-i="${i}" data-j="${j}" aria-label="Durée de ${echapper(s.nom)}"><span></span></div>`).join("");
+      }
+      return html + `</div>`;
+    }).join("");
   afficherTotal();
 }
 
 function afficherTotal() {
   const incluses = etat.chantier.taches.filter((t) => t.incluse);
   const total = incluses.reduce((s, t) => s + dureeTache(t), 0);
-  const jp = incluses.reduce((s, t) => s + dureeTache(t) * t.effectif, 0);
-  $("total").innerHTML = `Total des durées : ${joursTexte(total)} ` +
-    `<span style="font-weight:400;font-size:.9rem">(${incluses.length} tâche${incluses.length > 1 ? "s" : ""} cochée${incluses.length > 1 ? "s" : ""} · ${nombreFr(jp)} jours-personnes)</span>`;
+  const e = estimation();
+  $("total").innerHTML = `${joursTexte(total)} de tâches · ${nb.format(e.heures)} h de main-d'œuvre · ${incluses.length} tâche${incluses.length > 1 ? "s" : ""}`;
+  afficherFiche();
 }
 
 function surSaisieTache(e) {
@@ -872,7 +835,7 @@ function surSaisieTache(e) {
   const t = etat.chantier.taches[+el.dataset.i];
   if (champ === "incluse") {
     t.incluse = el.checked;
-    el.closest(".tache").classList.toggle("exclue", !t.incluse);
+    el.closest(".ligne-tache").classList.toggle("exclue", !t.incluse);
   } else if (champ === "duree") {
     t.duree_jours = parseFloat(String(el.value).replace(",", ".")) || 0;
   } else if (champ === "effectif") {
@@ -880,9 +843,97 @@ function surSaisieTache(e) {
   } else if (champ === "sous") {
     t.sous_taches[+el.dataset.j].duree_jours = parseFloat(String(el.value).replace(",", ".")) || 0;
     const tot = document.querySelector(`[data-total="${el.dataset.i}"]`);
-    if (tot) tot.value = joursTexte(dureeTache(t));
+    if (tot) tot.value = nombreFr(dureeTache(t));
   }
   afficherTotal();
+}
+
+/* Fiche résumé : taille, durée, heures, estimation et comparaison au marché */
+function afficherFiche() {
+  const c = etat.chantier;
+  const e = estimation();
+  const totalJours = c.taches.filter((t) => t.incluse).reduce((s, t) => s + dureeTache(t), 0);
+  const m = comparaisonMarche(e.ht);
+  $("fiche-chantier").innerHTML = `
+    <div class="fiche">
+      <div class="chiffre"><span>Durée des tâches</span><strong>${joursTexte(totalJours)}</strong></div>
+      <div class="chiffre"><span>${c.prix_forfait ? "Temps prévu" : "Main-d'œuvre"}</span><strong>${nb.format(e.heures)} h</strong></div>
+      <div class="chiffre"><span>Estimation du devis</span><strong>${euros.format(e.ht)} HT</strong></div>
+      ${m ? `<div class="chiffre"><span>Soit par ${echapper(m.unite)}</span><strong>${euros.format(m.par)}</strong></div>` : ""}
+    </div>
+    ${m ? htmlMarche(m) : ""}`;
+}
+
+/* =========================================================
+   Coûts : main-d'œuvre, fournitures, comparaison au marché
+   ========================================================= */
+function tarifs() { return { ...TARIFS_DEFAUT, ...((etat.donnees && etat.donnees.tarifs) || {}) }; }
+function sourcesBib() { return (etat.donnees && etat.donnees.sources) || {}; }
+function tauxHoraire() { return dv.reglages.taux != null ? dv.reglages.taux : tarifs().taux_horaire_ht; }
+function tauxTVA() { return dv.reglages.tva != null ? dv.reglages.tva : tarifs().tva; }
+function heuresTache(t) { return dureeTache(t) * (t.effectif || 0) * tarifs().heures_par_jour; }
+
+function lignesFournitures() {
+  const c = etat.chantier;
+  const enr = dv.parChantier[c.id];
+  return enr ? enr : (dv.parChantier[c.id] = genererFournitures([]));
+}
+
+function estimation() {
+  const taux = tauxHoraire();
+  const mo = etat.chantier.taches.filter((t) => t.incluse).map((t) => {
+    const h = arrondi2(heuresTache(t));
+    return { tache: t, heures: h, total: arrondi2(h * taux) };
+  });
+  const fourn = lignesFournitures().map((l) => ({ ...l, total: arrondi2((Number(l.quantite) || 0) * (Number(l.prix_unitaire_ht) || 0)) }));
+  const forfait = forfaitDevis();
+  const totalMO = forfait ? forfait.total : arrondi2(mo.reduce((s, l) => s + l.total, 0));
+  const totalF = arrondi2(fourn.reduce((s, l) => s + l.total, 0));
+  const ht = arrondi2(totalMO + totalF);
+  const tva = arrondi2(ht * tauxTVA() / 100);
+  const ttc = arrondi2(ht + tva);
+  return { mo, fourn, forfait, totalMO, totalF, ht, tva, ttc, heures: mo.reduce((s, l) => s + l.heures, 0),
+    acompte: arrondi2(ttc * (dv.reglages.acompte || 0) / 100) };
+}
+
+/* Chantier facturé au forfait (prix par m², par ml…) : quantité et prix modifiables dans le devis */
+function forfaitDevis() {
+  const c = etat.chantier;
+  if (!c.prix_forfait || !c.quantite) return null;
+  const r = dv.forfaits[c.id] || {};
+  const qte = c.qte || c.quantite.valeur;
+  const pu = r.pu != null ? r.pu : c.prix_forfait.prix_unitaire_ht;
+  return { qte, pu, unite: c.quantite.unite, designation: c.prix_forfait.designation, source: c.prix_forfait.source, total: arrondi2(qte * pu) };
+}
+function quantiteChantier() {
+  return etat.chantier.qte || (etat.chantier.quantite && etat.chantier.quantite.valeur);
+}
+
+function comparaisonMarche(ht) {
+  const c = etat.chantier;
+  if (!c.quantite || !quantiteChantier()) return null;
+  const unite = c.quantite.unite;
+  const par = ht / quantiteChantier();
+  const pm = c.prix_marche;
+  if (!pm) return { par, unite, statut: "aucun" };
+  const statut = par < pm.min ? "bas" : par > pm.max ? "haut" : "ok";
+  return { par, unite, statut, min: pm.min, max: pm.max, source: pm.source };
+}
+
+function lienSource(id) {
+  const s = sourcesBib()[id];
+  if (!s) return "";
+  if (!s.url) return echapper(s.titre);
+  return `<a href="${echapper(s.url)}" target="_blank" rel="noopener">${echapper(s.titre)}</a>`;
+}
+
+function htmlMarche(m) {
+  if (m.statut === "aucun") return `<div class="marche aucun">Pas de prix de marché fiable trouvé pour ce chantier : comparez avec 2 ou 3 devis réels.</div>`;
+  const fourchette = `${euros.format(m.min)} à ${euros.format(m.max)} HT par ${echapper(m.unite)}`;
+  const txt = m.statut === "ok" ? `✔ Dans la fourchette du marché (${fourchette})`
+    : m.statut === "haut" ? `▲ Au-dessus de la fourchette du marché (${fourchette}) : vérifiez les durées et les quantités`
+    : `▼ En dessous de la fourchette du marché (${fourchette}) : vérifiez qu'il ne manque rien`;
+  return `<div class="marche ${m.statut === "ok" ? "ok" : "hors"}">${txt}<br><small>Source : ${lienSource(m.source)}</small></div>`;
 }
 
 /* =========================================================
@@ -890,10 +941,10 @@ function surSaisieTache(e) {
    ========================================================= */
 function afficherIndispos() {
   const zone = $("liste-indispo");
+  $("nb-indispo").textContent = etat.indispos.length;
   if (!etat.indispos.length) { zone.innerHTML = `<span class="vide">Aucune date.</span>`; return; }
   zone.innerHTML = etat.indispos.slice().sort().map((k) =>
-    `<span class="puce">${dateCourte(depuisCle(k))}<button type="button" data-suppr="${k}" aria-label="Supprimer cette date">×</button></span>`
-  ).join("");
+    `<span class="puce">${dateCourte(depuisCle(k))}<button type="button" data-suppr="${k}" aria-label="Supprimer cette date">×</button></span>`).join("");
 }
 
 /* =========================================================
@@ -1053,6 +1104,7 @@ function calculerPlanning(options) {
   };
 }
 
+
 /* =========================================================
    Affichage du planning
    ========================================================= */
@@ -1190,6 +1242,7 @@ function afficherHypotheses(res) {
   $("liste-hypotheses").innerHTML = items.map((i) => `<li>${echapper(i)}</li>`).join("");
 }
 
+
 /* =========================================================
    Export calendrier .ics (RFC 5545)
    ========================================================= */
@@ -1225,7 +1278,7 @@ function genererICS(res) {
   const client = $("client-nom").value.trim();
   const entreprise = $("entreprise-nom").value.trim();
   const adresse = $("client-adresse").value.trim();
-  const responsable = $("entreprise-resp").value.trim();
+  const responsable = "";
   const stamp = horodatageUTC();
   const lignes = [
     "BEGIN:VCALENDAR",
@@ -1313,6 +1366,7 @@ function exporterICS() {
   setTimeout(() => URL.revokeObjectURL(url), 2000);
 }
 
+
 /* =========================================================
    Éditeur de la bibliothèque (bonus A)
    ========================================================= */
@@ -1336,23 +1390,31 @@ function idUnique(base, existants) {
 
 /* Remet chaque objet dans l'ordre des champs de l'exemple du TP */
 function normaliser(d) {
-  return {
-    chantiers: d.chantiers.map((c) => ({
-      id: c.id,
-      nom: c.nom,
-      taches: c.taches.map((t) => {
-        const o = { id: t.id, nom: t.nom };
-        const aSous = Array.isArray(t.sous_taches) && t.sous_taches.length;
-        if (!aSous) o.duree_jours = Number(t.duree_jours);
-        o.effectif = Number(t.effectif);
-        o.materiel = t.materiel || "";
-        o.apres = Array.isArray(t.apres) ? t.apres.slice() : [];
-        if (aSous) o.sous_taches = t.sous_taches.map((s) => ({ nom: s.nom, duree_jours: Number(s.duree_jours) }));
-        if (t.commentaire) o.commentaire = t.commentaire;
-        return o;
-      })
-    }))
-  };
+  const sortie = {};
+  if (d.tarifs) sortie.tarifs = cloner(d.tarifs);
+  if (d.sources) sortie.sources = cloner(d.sources);
+  sortie.chantiers = d.chantiers.map((c) => {
+    const o = { id: c.id, nom: c.nom };
+    if (c.quantite) o.quantite = cloner(c.quantite);
+    if (c.prix_marche) o.prix_marche = cloner(c.prix_marche);
+    if (c.prix_forfait) o.prix_forfait = cloner(c.prix_forfait);
+    o.taches = c.taches.map((t) => {
+      const x = { id: t.id, nom: t.nom };
+      const aSous = Array.isArray(t.sous_taches) && t.sous_taches.length;
+      if (!aSous) x.duree_jours = Number(t.duree_jours);
+      x.effectif = Number(t.effectif);
+      x.materiel = t.materiel || "";
+      x.apres = Array.isArray(t.apres) ? t.apres.slice() : [];
+      if (aSous) x.sous_taches = t.sous_taches.map((s) => ({ nom: s.nom, duree_jours: Number(s.duree_jours) }));
+      if (t.commentaire) x.commentaire = t.commentaire;
+      if (t.source) x.source = t.source;
+      if (t.fixe) x.fixe = true;
+      return x;
+    });
+    o.fournitures = Array.isArray(c.fournitures) ? cloner(c.fournitures) : [];
+    return o;
+  });
+  return sortie;
 }
 
 function validerBibliotheque(d) {
@@ -1440,6 +1502,7 @@ function renduTachesEd() {
           ${aSous ? `<input type="text" value="${joursTexte(dureeBrute(t))}" disabled>` : champPas(t.duree_jours, 0.5, 0.5, `data-ed="duree" data-t="${i}"`)}</div>
         <div><label>Effectif (personnes)</label>${champPas(t.effectif, 1, 1, `data-ed="effectif" data-t="${i}"`)}</div>
         <div><label>Matériel</label><input type="text" value="${echapper(t.materiel || "")}" data-ed="materiel" data-t="${i}" placeholder="Ex. : tronçonneuse, EPI"></div>
+        <div><label>Taille du chantier</label><label style="display:flex;gap:8px;align-items:center;color:var(--texte);margin-top:8px"><input type="checkbox" data-ed="fixe" data-t="${i}" ${t.fixe ? "checked" : ""} style="width:18px;height:18px;accent-color:var(--vert)"> Durée fixe (ne dépend pas de la quantité)</label></div>
         <div><label>Commentaire / hypothèse (facultatif)</label><input type="text" value="${echapper(t.commentaire || "")}" data-ed="commentaire" data-t="${i}"></div>
       </div>
       <div style="margin-top:10px"><label>À faire après :</label>
@@ -1494,6 +1557,7 @@ function surSaisieEditeur(e) {
       break;
     case "materiel": t.materiel = el.value; break;
     case "commentaire": t.commentaire = el.value; break;
+    case "fixe": if (e.type !== "change") return; t.fixe = el.checked; break;
     case "duree": t.duree_jours = nombre(el.value) || 0; break;
     case "effectif": t.effectif = parseInt(el.value, 10) || 0; break;
     case "sous-nom": t.sous_taches[+el.dataset.s].nom = el.value; break;
@@ -1736,277 +1800,214 @@ async function revenirOrigine() {
   messageEd("↺ Version publiée rétablie.", "info");
 }
 
-function changerVue(vue) {
-  document.querySelectorAll("nav.onglets button").forEach((b) => b.classList.toggle("actif", b.dataset.vue === vue));
-  $("vue-planifier").hidden = vue !== "planifier";
-  $("vue-bibliotheque").hidden = vue !== "bibliotheque";
-  $("vue-devis").hidden = vue !== "devis";
-  if (vue === "bibliotheque") ouvrirEditeur();
-  if (vue === "devis") ouvrirDevis();
-  window.scrollTo(0, 0);
-}
 
 /* =========================================================
    Devis
    ========================================================= */
-const CLE_DEVIS = "chantier-planner-devis";
-const REGLAGES_DEVIS_DEFAUT = {
-  entAdresse: "", siret: "", contact: "",
-  validite: 30, taux: 45, heures: 8, tva: 20, acompte: 30,
-  conditions:
-    "Devis gratuit. Prix exprimés en euros.\n" +
-    "Les durées sont des estimations : toute prestation supplémentaire fera l'objet d'un avenant.\n" +
-    "Conditions de paiement : acompte à la signature, solde à la fin des travaux, à réception de facture.\n" +
-    "Travaux réalisés sous réserve de conditions météorologiques favorables."
-};
+const CLE_DEVIS = "chantier-planner-devis-v3";
 const dv = {
-  reglages: { ...REGLAGES_DEVIS_DEFAUT },
+  reglages: { taux: null, tva: null, acompte: 30, validite: 30 },
   numero: "",
-  date: "",
-  chantierId: null,
-  tauxTaches: {},   // id tâche -> taux particulier
-  libres: []        // { type, designation, qte, unite, pu }
+  parChantier: {},  // id chantier -> lignes de fournitures (modifiables)
+  forfaits: {},     // id chantier -> { pu } pour les chantiers au forfait
+  quantites: {}     // id chantier -> quantité choisie
 };
-
-const euros = new Intl.NumberFormat("fr-FR", { style: "currency", currency: "EUR" });
-const nb = new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 2 });
-const arrondi2 = (x) => Math.round(x * 100) / 100;
+const CHAMPS_INFOS = ["client-nom", "client-adresse", "client-tel", "entreprise-nom", "entreprise-adresse", "entreprise-siret"];
 
 function chargerDevis() {
   try {
     const s = JSON.parse(localStorage.getItem(CLE_DEVIS) || "null");
     if (s && typeof s === "object") {
-      dv.reglages = { ...REGLAGES_DEVIS_DEFAUT, ...(s.reglages || {}) };
-      dv.chantierId = s.chantierId || null;
-      dv.tauxTaches = s.tauxTaches || {};
-      dv.libres = Array.isArray(s.libres) ? s.libres : [];
+      Object.assign(dv.reglages, s.reglages || {});
       dv.numero = s.numero || "";
+      dv.parChantier = s.parChantier || {};
+      dv.forfaits = s.forfaits || {};
+      dv.quantites = s.quantites || {};
     }
-  } catch (e) { /* on garde les valeurs par défaut */ }
+    const infos = JSON.parse(localStorage.getItem("chantier-planner-infos") || "{}");
+    CHAMPS_INFOS.forEach((id) => { if (infos[id]) $(id).value = infos[id]; });
+  } catch (e) { /* valeurs par défaut */ }
 }
 function sauverDevis() {
   try {
-    localStorage.setItem(CLE_DEVIS, JSON.stringify({
-      reglages: dv.reglages, chantierId: dv.chantierId, tauxTaches: dv.tauxTaches, libres: dv.libres, numero: dv.numero
-    }));
+    localStorage.setItem(CLE_DEVIS, JSON.stringify({ reglages: dv.reglages, numero: dv.numero, parChantier: dv.parChantier, forfaits: dv.forfaits, quantites: dv.quantites }));
+    const infos = {};
+    CHAMPS_INFOS.forEach((id) => { infos[id] = $(id).value; });
+    localStorage.setItem("chantier-planner-infos", JSON.stringify(infos));
   } catch (e) { /* stockage indisponible : le devis reste utilisable */ }
 }
 
-function numeroParDefaut() {
-  return `DEV-${cle(new Date()).replace(/-/g, "")}-01`;
-}
-
-function lignesLibresParDefaut(chantier) {
-  // Une ligne de fournitures modèle reprenant le matériel cité, plus le déplacement
-  const materiel = chantier.taches.filter((t) => t.incluse && t.materiel).map((t) => t.materiel);
-  const lignes = [];
-  if (materiel.length) lignes.push({ type: "Fourniture", designation: "Fournitures et consommables (à détailler)", qte: 1, unite: "forfait", pu: 0 });
-  lignes.push({ type: "Déplacement", designation: "Déplacement et installation de chantier", qte: 1, unite: "forfait", pu: 0 });
-  return lignes;
-}
-
 function ouvrirDevis() {
-  if (!etat.chantier) {
-    $("dv-mo").innerHTML = `<tr><td colspan="6" class="vide">Choisissez d'abord un chantier dans l'onglet « Planifier ».</td></tr>`;
-    return;
-  }
-  if (dv.chantierId !== etat.chantier.id) {
-    dv.chantierId = etat.chantier.id;
-    dv.tauxTaches = {};
-    dv.libres = lignesLibresParDefaut(etat.chantier);
-  }
-  if (!dv.numero) dv.numero = numeroParDefaut();
-  if (!dv.date) dv.date = cle(new Date());
-  $("dv-titre-chantier").textContent = etat.chantier.nom;
-  document.querySelectorAll("#vue-devis [data-reglage]").forEach((el) => { el.value = dv.reglages[el.dataset.reglage]; });
+  if (!etat.chantier) return;
+  if (!dv.numero) dv.numero = `DEV-${cle(new Date()).replace(/-/g, "")}-01`;
+  $("dv-titre").textContent = etat.chantier.nom;
+  $("dv-taux").value = tauxHoraire();
+  $("dv-tva").value = tauxTVA();
+  $("dv-acompte").value = dv.reglages.acompte;
+  $("dv-validite").value = dv.reglages.validite;
   $("dv-numero").value = dv.numero;
-  $("dv-date").value = dv.date;
-  renduLignesDevis();
-  sauverDevis();
+  renduDevis();
 }
 
-/* Calcule toutes les lignes et les totaux */
-function calculDevis() {
-  const r = dv.reglages;
-  const taux = Number(r.taux) || 0;
-  const heures = Number(r.heures) || 0;
-  const mo = etat.chantier.taches.filter((t) => t.incluse).map((t) => {
-    const duree = dureeTache(t);
-    const h = arrondi2(duree * heures * (t.effectif || 0));
-    const tx = dv.tauxTaches[t.id] !== undefined ? Number(dv.tauxTaches[t.id]) : taux;
-    return { tache: t, duree, heures: h, taux: tx, total: arrondi2(h * tx) };
-  });
-  const libres = dv.libres.map((l) => ({ ...l, total: arrondi2((Number(l.qte) || 0) * (Number(l.pu) || 0)) }));
-  const totalMO = arrondi2(mo.reduce((s, l) => s + l.total, 0));
-  const totalLibres = arrondi2(libres.reduce((s, l) => s + l.total, 0));
-  const ht = arrondi2(totalMO + totalLibres);
-  const tva = arrondi2(ht * (Number(r.tva) || 0) / 100);
-  const ttc = arrondi2(ht + tva);
-  const acompte = arrondi2(ttc * (Number(r.acompte) || 0) / 100);
-  return { mo, libres, totalMO, totalLibres, ht, tva, ttc, acompte, heuresTotal: mo.reduce((s, l) => s + l.heures, 0) };
-}
-
-function renduLignesDevis() {
-  const c = calculDevis();
-  $("dv-mo").innerHTML = c.mo.length ? c.mo.map((l) => `<tr>
-      <td>${echapper(l.tache.nom)}</td>
-      <td>${nombreFr(l.duree)} j</td>
-      <td>${l.tache.effectif} pers.</td>
-      <td class="num">${nb.format(l.heures)} h</td>
-      <td><input type="number" class="num" min="0" step="0.5" value="${l.taux}" data-taux="${echapper(l.tache.id)}" aria-label="Taux horaire pour ${echapper(l.tache.nom)}"></td>
-      <td class="montant">${euros.format(l.total)}</td></tr>`).join("") +
-    `<tr><td colspan="3"><strong>Total main-d'œuvre</strong></td><td class="num"><strong>${nb.format(c.heuresTotal)} h</strong></td><td></td><td class="montant"><strong>${euros.format(c.totalMO)}</strong></td></tr>`
-    : `<tr><td colspan="6" class="vide">Aucune tâche cochée dans l'onglet « Planifier ».</td></tr>`;
-
-  $("dv-libres").innerHTML = c.libres.length ? c.libres.map((l, i) => `<tr>
-      <td><input type="text" value="${echapper(l.designation)}" data-libre="designation" data-i="${i}" placeholder="${echapper(l.type || "Désignation")}"></td>
-      <td><input type="number" class="num" min="0" step="0.5" value="${l.qte}" data-libre="qte" data-i="${i}"></td>
-      <td><input type="text" class="unite" value="${echapper(l.unite)}" data-libre="unite" data-i="${i}"></td>
-      <td><input type="number" class="num" min="0" step="0.01" value="${l.pu}" data-libre="pu" data-i="${i}"></td>
-      <td class="montant" data-total-libre="${i}">${euros.format(l.total)}</td>
-      <td><button type="button" class="icone danger" data-suppr-libre="${i}" title="Supprimer la ligne">✕</button></td></tr>`).join("")
-    : `<tr><td colspan="6" class="vide">Aucune ligne. Ajoutez des fournitures, locations ou frais avec les boutons ci-dessous.</td></tr>`;
-
-  renduApercuDevis(c);
-}
-
-/* Mise à jour légère (sans reconstruire les champs, pour ne pas perdre le curseur) */
-function majTotauxDevis() {
-  const c = calculDevis();
-  c.libres.forEach((l, i) => {
-    const td = document.querySelector(`[data-total-libre="${i}"]`);
-    if (td) td.textContent = euros.format(l.total);
-  });
-  const lignesMO = $("dv-mo").querySelectorAll("tr");
-  c.mo.forEach((l, i) => { const td = lignesMO[i] && lignesMO[i].querySelector(".montant"); if (td) td.textContent = euros.format(l.total); });
-  const derniere = lignesMO[c.mo.length];
-  if (derniere) { const td = derniere.querySelector(".montant"); if (td) td.innerHTML = `<strong>${euros.format(c.totalMO)}</strong>`; }
-  renduApercuDevis(c);
-  sauverDevis();
-}
-
-function renduApercuDevis(c) {
-  const r = dv.reglages;
-  const ch = etat.chantier;
-  const val = (id) => $(id).value.trim();
-  const dateDevis = dv.date ? depuisCle(dv.date) : new Date();
-  const finValidite = ajouterJours(dateDevis, Number(r.validite) || 30);
-  const fr = (d) => `${String(d.getDate()).padStart(2, "0")}/${String(d.getMonth() + 1).padStart(2, "0")}/${d.getFullYear()}`;
-  const multi = (s) => echapper(s).replace(/\n/g, "<br>");
-
-  // Période prévue : reprise du dernier planning calculé pour ce chantier
-  let periode = "à définir ensemble (calculez le planning dans l'onglet « Planifier »)";
-  if (etat.planning && etat.planning.creneaux && etat.planning.creneaux.length) {
-    const deb = etat.planning.creneaux[0].date;
-    periode = `du ${fr(deb)} au ${fr(etat.planning.fin.date)} (${joursTexte(etat.planning.nbDemi / 2)} ouvrés, sous réserve de la météo)`;
+function renduDevis() {
+  const e = estimation();
+  const taux = tauxHoraire();
+  const hj = tarifs().heures_par_jour;
+  let html;
+  if (e.forfait) {
+    const f = e.forfait;
+    html = `<tr class="groupe"><td colspan="6">Prestation au ${echapper(f.unite)}</td></tr>
+      <tr><td>${echapper(f.designation)}<span class="calc">Source : ${lienSource(f.source)}</span>
+        <span class="calc">Temps prévu : ${nb.format(e.heures)} h → ${e.heures ? euros.format(f.total / e.heures) : "—"} par heure travaillée</span></td>
+      <td class="num"><input type="number" class="q" min="0" step="1" value="${f.qte}" data-forfait="qte" aria-label="Quantité"></td>
+      <td>${echapper(f.unite)}</td>
+      <td class="num"><input type="number" class="p" min="0" step="0.5" value="${f.pu}" data-forfait="pu" aria-label="Prix unitaire HT"></td>
+      <td class="montant" id="dv-forfait-total">${euros.format(f.total)}</td><td></td></tr>`;
+  } else {
+  html = `<tr class="groupe"><td colspan="6">Main-d'œuvre (${nb.format(e.heures)} h × ${euros.format(taux)})</td></tr>`;
+  html += e.mo.length ? e.mo.map((l) => `<tr>
+      <td>${echapper(l.tache.nom)}<span class="calc">${nombreFr(dureeTache(l.tache))} j × ${l.tache.effectif} pers. × ${nb.format(hj)} h</span></td>
+      <td class="num">${nb.format(l.heures)}</td><td>h</td><td class="num">${euros.format(taux)}</td>
+      <td class="montant">${euros.format(l.total)}</td><td></td></tr>`).join("")
+    : `<tr><td colspan="6" class="vide">Aucune tâche cochée dans « Planifier ».</td></tr>`;
   }
+  html += `<tr class="groupe"><td colspan="6">Fournitures, locations et frais</td></tr>`;
+  html += e.fourn.length ? e.fourn.map((l, i) => `<tr>
+      <td><input type="text" value="${echapper(l.nom)}" data-f="nom" data-i="${i}" aria-label="Désignation">
+        ${l.calcul ? `<span class="calc">${echapper(l.calcul)}</span>` : ""}
+        ${l.source && sourcesBib()[l.source] ? `<span class="calc">Source : ${lienSource(l.source)}</span>` : (l.ajout ? `<span class="calc">Ligne ajoutée : indiquez votre prix fournisseur</span>` : "")}</td>
+      <td class="num"><input type="number" class="q" min="0" step="0.5" value="${l.quantite}" data-f="quantite" data-i="${i}" aria-label="Quantité"></td>
+      <td><input type="text" class="u" value="${echapper(l.unite)}" data-f="unite" data-i="${i}" aria-label="Unité"></td>
+      <td class="num"><input type="number" class="p" min="0" step="0.01" value="${l.prix_unitaire_ht}" data-f="prix_unitaire_ht" data-i="${i}" aria-label="Prix unitaire HT"></td>
+      <td class="montant" data-tot="${i}">${euros.format(l.total)}</td>
+      <td><button type="button" class="icone danger" data-suppr-f="${i}" title="Retirer la ligne">✕</button></td></tr>`).join("")
+    : `<tr><td colspan="6" class="vide">Aucune fourniture pour ce chantier.</td></tr>`;
+  $("dv-lignes").innerHTML = html;
+  renduTotaux(e);
+  renduSources();
+}
 
-  const lignesMO = c.mo.map((l) => {
-    const sous = l.tache.sous_taches ? l.tache.sous_taches.map((s) => s.nom).join(" ; ") : "";
-    return `<tr><td>${echapper(l.tache.nom)}</td><td class="montant">${nb.format(l.heures)}</td><td>h</td>
-      <td class="montant">${euros.format(l.taux)}</td><td class="montant">${euros.format(l.total)}</td></tr>
-      <tr><td colspan="5" class="sous">${nombreFr(l.duree)} j × ${l.tache.effectif} pers. × ${nb.format(Number(r.heures) || 0)} h${sous ? " — " + echapper(sous) : ""}${l.tache.materiel ? " — Matériel : " + echapper(l.tache.materiel) : ""}</td></tr>`;
-  }).join("");
-  const lignesLibres = c.libres.filter((l) => l.designation || l.total).map((l) =>
-    `<tr><td>${echapper(l.designation || l.type)}</td><td class="montant">${nb.format(Number(l.qte) || 0)}</td><td>${echapper(l.unite)}</td>
-      <td class="montant">${euros.format(Number(l.pu) || 0)}</td><td class="montant">${euros.format(l.total)}</td></tr>`).join("");
+function renduTotaux(e) {
+  e = e || estimation();
+  e.fourn.forEach((l, i) => { const td = document.querySelector(`[data-tot="${i}"]`); if (td) td.textContent = euros.format(l.total); });
+  $("dv-totaux").innerHTML = `
+    <tr><td>${e.forfait ? "Prestation HT" : "Main-d'œuvre HT"}</td><td class="montant">${euros.format(e.totalMO)}</td></tr>
+    <tr><td>Fournitures et frais HT</td><td class="montant">${euros.format(e.totalF)}</td></tr>
+    <tr><td><strong>Total HT</strong></td><td class="montant"><strong>${euros.format(e.ht)}</strong></td></tr>
+    <tr><td>TVA ${nb.format(tauxTVA())} %</td><td class="montant">${euros.format(e.tva)}</td></tr>
+    <tr class="ttc"><td>Total TTC</td><td class="montant">${euros.format(e.ttc)}</td></tr>
+    ${dv.reglages.acompte > 0 ? `<tr><td>Acompte (${nb.format(dv.reglages.acompte)} %)</td><td class="montant">${euros.format(e.acompte)}</td></tr>` : ""}`;
+  const m = comparaisonMarche(e.ht);
+  $("dv-marche").innerHTML = m ? `<p class="discret" style="margin:10px 0 0">Soit <strong>${euros.format(m.par)} HT par ${echapper(m.unite)}</strong> pour ${nb.format(quantiteChantier())} ${echapper(m.unite)}.</p>` + htmlMarche(m) : "";
+  renduImprimable(e);
+  afficherFiche();
+}
 
-  $("apercu-devis").innerHTML = `
-    <div class="dv-entete">
-      <div>
-        <h1>DEVIS</h1>
-        <div>N° <strong>${echapper(dv.numero)}</strong></div>
-        <div>Date : ${fr(dateDevis)}</div>
-        <div>Valable jusqu'au : ${fr(finValidite)}</div>
-      </div>
-      <div class="dv-bloc">
-        <strong>${echapper(val("entreprise-nom") || "Nom de l'entreprise")}</strong>
-        ${r.entAdresse ? echapper(r.entAdresse) + "<br>" : ""}
-        ${r.contact ? echapper(r.contact) + "<br>" : ""}
-        ${r.siret ? "SIRET : " + echapper(r.siret) + "<br>" : ""}
-        ${val("entreprise-resp") ? "Responsable : " + echapper(val("entreprise-resp")) : ""}
-      </div>
-      <div class="dv-bloc">
-        <strong>Client : ${echapper(val("client-nom") || "—")}</strong>
-        ${val("client-adresse") ? "Adresse du chantier : " + echapper(val("client-adresse")) + "<br>" : ""}
-        ${val("client-tel") ? "Tél. : " + echapper(val("client-tel")) : ""}
-      </div>
-    </div>
-    <div class="dv-objet"><strong>Objet :</strong> ${echapper(ch.nom)}<br><strong>Période d'intervention prévue :</strong> ${periode}</div>
-    <table>
-      <thead><tr><th>Désignation</th><th class="montant">Qté</th><th>Unité</th><th class="montant">P.U. HT</th><th class="montant">Total HT</th></tr></thead>
-      <tbody>
-        <tr><td colspan="5"><strong>Main-d'œuvre</strong></td></tr>
-        ${lignesMO || `<tr><td colspan="5" class="vide">Aucune tâche</td></tr>`}
-        ${lignesLibres ? `<tr><td colspan="5"><strong>Fournitures, matériel et frais</strong></td></tr>${lignesLibres}` : ""}
-      </tbody>
-    </table>
-    <table class="dv-totaux">
-      <tr><td>Total main-d'œuvre HT</td><td class="montant">${euros.format(c.totalMO)}</td></tr>
-      <tr><td>Fournitures et frais HT</td><td class="montant">${euros.format(c.totalLibres)}</td></tr>
-      <tr><td><strong>Total HT</strong></td><td class="montant"><strong>${euros.format(c.ht)}</strong></td></tr>
-      <tr><td>TVA ${nb.format(Number(r.tva) || 0)} %</td><td class="montant">${euros.format(c.tva)}</td></tr>
-      <tr class="ttc"><td>Total TTC</td><td class="montant">${euros.format(c.ttc)}</td></tr>
-      ${Number(r.acompte) > 0 ? `<tr><td>Acompte à la commande (${nb.format(Number(r.acompte))} %)</td><td class="montant">${euros.format(c.acompte)}</td></tr>` : ""}
-    </table>
-    <div class="dv-conditions">${multi(r.conditions || "")}</div>
-    <div class="dv-signatures">
-      <div><strong>L'entreprise</strong><br>Date et signature :</div>
-      <div><strong>Le client</strong><br>Mention manuscrite « Bon pour accord », date et signature :</div>
-    </div>`;
+function renduSources() {
+  const ids = new Set();
+  const t = tarifs();
+  if (t.source_taux) ids.add(t.source_taux);
+  lignesFournitures().forEach((l) => l.source && ids.add(l.source));
+  etat.chantier.taches.forEach((x) => x.source && ids.add(x.source));
+  if (etat.chantier.prix_marche) ids.add(etat.chantier.prix_marche.source);
+  if (etat.chantier.prix_forfait) ids.add(etat.chantier.prix_forfait.source);
+  const s = sourcesBib();
+  const liste = [...ids].filter((id) => s[id]);
+  $("dv-sources").innerHTML = (liste.length ? liste.map((id) => `<li>${lienSource(id)}</li>`).join("") : `<li class="vide">Aucune source dans la bibliothèque pour ce chantier.</li>`) +
+    `<li>Heures : durée × personnes × ${nb.format(t.heures_par_jour)} h par jour (journée 8 h – 12 h et 14 h – 18 h, convention du TP).</li>` +
+    `<li>Tâches de repérage, préparation et contrôle : forfaits d'organisation estimés, à valider avec votre expérience.</li>`;
 }
 
 function surSaisieDevis(e) {
   const el = e.target;
-  if (el.dataset.reglage) {
-    dv.reglages[el.dataset.reglage] = el.type === "number" ? (parseFloat(el.value) || 0) : el.value;
-    if (el.dataset.reglage === "taux" || el.dataset.reglage === "heures") { renduLignesDevis(); sauverDevis(); return; }
-  } else if (el.id === "dv-numero") {
-    dv.numero = el.value;
-  } else if (el.id === "dv-date") {
-    dv.date = el.value;
-  } else if (el.dataset.taux) {
-    dv.tauxTaches[el.dataset.taux] = parseFloat(el.value) || 0;
-  } else if (el.dataset.libre) {
-    const l = dv.libres[+el.dataset.i];
-    const champ = el.dataset.libre;
-    l[champ] = (champ === "qte" || champ === "pu") ? (parseFloat(el.value) || 0) : el.value;
-  } else {
-    return;
-  }
-  majTotauxDevis();
+  if (CHAMPS_INFOS.includes(el.id)) { sauverDevis(); renduImprimable(); return; }
+  if (el.dataset.forfait === "qte") {
+    changerQuantite(el.value); renduTotaux(); return;
+  } else if (el.dataset.forfait) {
+    const id = etat.chantier.id;
+    dv.forfaits[id] = dv.forfaits[id] || {};
+    dv.forfaits[id][el.dataset.forfait] = parseFloat(el.value) || 0;
+    const tf = $("dv-forfait-total"); if (tf) tf.textContent = euros.format(forfaitDevis().total);
+  } else if (el.dataset.f) {
+    const l = lignesFournitures()[+el.dataset.i];
+    const champ = el.dataset.f;
+    l[champ] = (champ === "quantite" || champ === "prix_unitaire_ht") ? (parseFloat(el.value) || 0) : el.value;
+  } else if (el.id === "dv-taux") {
+    dv.reglages.taux = parseFloat(el.value) || 0; renduDevis(); sauverDevis(); return;
+  } else if (el.id === "dv-tva") { dv.reglages.tva = parseFloat(el.value) || 0;
+  } else if (el.id === "dv-acompte") { dv.reglages.acompte = parseFloat(el.value) || 0;
+  } else if (el.id === "dv-validite") { dv.reglages.validite = parseInt(el.value, 10) || 30;
+  } else if (el.id === "dv-numero") { dv.numero = el.value;
+  } else return;
+  renduTotaux();
+  sauverDevis();
 }
 
 function surClicDevis(e) {
   const btn = e.target.closest("button");
   if (!btn) return;
-  if (btn.dataset.ajout) {
-    const modeles = {
-      "Fourniture": { designation: "", qte: 1, unite: "u", pu: 0 },
-      "Location": { designation: "Location de ", qte: 1, unite: "jour", pu: 0 },
-      "Déplacement": { designation: "Déplacement", qte: 1, unite: "forfait", pu: 0 },
-      "Évacuation": { designation: "Évacuation et traitement des déchets verts", qte: 1, unite: "m³", pu: 0 }
-    };
-    dv.libres.push({ type: btn.dataset.ajout, ...modeles[btn.dataset.ajout] });
-    renduLignesDevis(); sauverDevis();
-    const champs = $("dv-libres").querySelectorAll("input[data-libre=designation]");
+  if (btn.id === "dv-ajouter") {
+    lignesFournitures().push({ nom: "", quantite: 1, unite: "u", prix_unitaire_ht: 0, ajout: true });
+  } else if (btn.dataset.supprF !== undefined) {
+    lignesFournitures().splice(+btn.dataset.supprF, 1);
+  } else if (btn.id === "dv-reset") {
+    if (!confirm("Remettre les fournitures et prix d'origine (pour la quantité choisie) ?")) return;
+    delete dv.forfaits[etat.chantier.id];
+    dv.parChantier[etat.chantier.id] = genererFournitures([]);
+  } else return;
+  renduDevis(); sauverDevis();
+  if (btn.id === "dv-ajouter") {
+    const champs = $("dv-lignes").querySelectorAll("input[data-f=nom]");
     if (champs.length) champs[champs.length - 1].focus();
-  } else if (btn.dataset.supprLibre !== undefined) {
-    dv.libres.splice(+btn.dataset.supprLibre, 1);
-    renduLignesDevis(); sauverDevis();
   }
 }
 
-function imprimerDevis() {
-  document.body.classList.add("imprime-devis");
-  window.print();
+/* Document imprimable (caché à l'écran) */
+function renduImprimable(e) {
+  if (!etat.chantier) return;
+  e = e || estimation();
+  const val = (id) => $(id).value.trim();
+  const auj = new Date();
+  const fr = (d) => `${String(d.getDate()).padStart(2, "0")}/${String(d.getMonth() + 1).padStart(2, "0")}/${d.getFullYear()}`;
+  let periode = "à définir ensemble";
+  if (etat.planning && etat.planning.creneaux && etat.planning.creneaux.length) {
+    periode = `du ${fr(etat.planning.creneaux[0].date)} au ${fr(etat.planning.fin.date)}, sous réserve de la météo`;
+  }
+  const taux = tauxHoraire();
+  const lignesMO = e.forfait
+    ? `<tr><td>${echapper(e.forfait.designation)}</td><td class="num">${nb.format(e.forfait.qte)}</td><td>${echapper(e.forfait.unite)}</td><td class="num">${euros.format(e.forfait.pu)}</td><td class="montant">${euros.format(e.forfait.total)}</td></tr>`
+    : null;
+  const lignes = (lignesMO !== null ? lignesMO : e.mo.map((l) => `<tr><td>${echapper(l.tache.nom)}</td><td class="num">${nb.format(l.heures)}</td><td>h</td><td class="num">${euros.format(taux)}</td><td class="montant">${euros.format(l.total)}</td></tr>`).join("")) +
+    e.fourn.filter((l) => l.nom || l.total).map((l) => `<tr><td>${echapper(l.nom)}</td><td class="num">${nb.format(Number(l.quantite) || 0)}</td><td>${echapper(l.unite)}</td><td class="num">${euros.format(Number(l.prix_unitaire_ht) || 0)}</td><td class="montant">${euros.format(l.total)}</td></tr>`).join("");
+  $("devis-imprimable").innerHTML = `
+    <div class="dv-entete">
+      <div><h1>DEVIS</h1><div>N° <strong>${echapper(dv.numero)}</strong></div>
+        <div>Date : ${fr(auj)}</div><div>Valable jusqu'au : ${fr(ajouterJours(auj, dv.reglages.validite || 30))}</div></div>
+      <div class="dv-bloc"><strong>${echapper(val("entreprise-nom") || "Nom de l'entreprise")}</strong>
+        ${val("entreprise-adresse") ? echapper(val("entreprise-adresse")) + "<br>" : ""}${val("entreprise-siret") ? "SIRET : " + echapper(val("entreprise-siret")) : ""}</div>
+      <div class="dv-bloc"><strong>Client : ${echapper(val("client-nom") || "—")}</strong>
+        ${val("client-adresse") ? "Chantier : " + echapper(val("client-adresse")) + "<br>" : ""}${val("client-tel") ? "Tél. : " + echapper(val("client-tel")) : ""}</div>
+    </div>
+    <div class="dv-objet"><strong>Objet :</strong> ${echapper(etat.chantier.nom)}${etat.chantier.quantite ? " — " + (etat.chantier.qte === etat.chantier.qteRef ? echapper(etat.chantier.quantite.description || "") : nb.format(etat.chantier.qte) + " " + echapper(etat.chantier.quantite.unite)) : ""}<br>
+      <strong>Période d'intervention prévue :</strong> ${periode}</div>
+    <table><thead><tr><th>Désignation</th><th class="num">Qté</th><th>Unité</th><th class="num">P.U. HT</th><th class="montant">Total HT</th></tr></thead><tbody>${lignes}</tbody></table>
+    <table class="totaux">
+      <tr><td><strong>Total HT</strong></td><td class="montant"><strong>${euros.format(e.ht)}</strong></td></tr>
+      <tr><td>TVA ${nb.format(tauxTVA())} %</td><td class="montant">${euros.format(e.tva)}</td></tr>
+      <tr class="ttc"><td>Total TTC</td><td class="montant">${euros.format(e.ttc)}</td></tr>
+      ${dv.reglages.acompte > 0 ? `<tr><td>Acompte à la commande (${nb.format(dv.reglages.acompte)} %)</td><td class="montant">${euros.format(e.acompte)}</td></tr>` : ""}
+    </table>
+    <div class="dv-conditions">Devis gratuit. Durées et quantités estimées : toute prestation supplémentaire fera l'objet d'un avenant.
+      Paiement : acompte à la signature, solde à la fin des travaux. Travaux réalisés sous réserve de conditions météorologiques favorables.</div>
+    <div class="dv-signatures"><div><strong>L'entreprise</strong><br>Date et signature :</div>
+      <div><strong>Le client</strong><br>« Bon pour accord », date et signature :</div></div>`;
 }
 
-function reinitialiserDevis() {
-  if (!confirm("Remettre les lignes du devis à zéro (taux particuliers et lignes de fournitures) ?")) return;
-  dv.tauxTaches = {};
-  dv.libres = lignesLibresParDefaut(etat.chantier);
-  renduLignesDevis(); sauverDevis();
+function imprimer(classe) {
+  document.body.classList.remove("imprime-devis", "imprime-planning");
+  document.body.classList.add(classe);
+  if (classe === "imprime-devis") renduImprimable();
+  window.print();
 }
 
 /* =========================================================
@@ -2015,9 +2016,16 @@ function reinitialiserDevis() {
 function echapper(s) {
   return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 }
+function majHorsLigne() { $("hors-ligne").style.display = navigator.onLine ? "none" : "block"; }
 
-function majHorsLigne() {
-  $("hors-ligne").style.display = navigator.onLine ? "none" : "block";
+function changerVue(vue) {
+  document.querySelectorAll("nav.onglets button").forEach((b) => b.classList.toggle("actif", b.dataset.vue === vue));
+  $("vue-planifier").hidden = vue !== "planifier";
+  $("vue-devis").hidden = vue !== "devis";
+  $("vue-bibliotheque").hidden = vue !== "bibliotheque";
+  if (vue === "bibliotheque") ouvrirEditeur();
+  if (vue === "devis") ouvrirDevis();
+  window.scrollTo(0, 0);
 }
 
 /* =========================================================
@@ -2025,18 +2033,24 @@ function majHorsLigne() {
    ========================================================= */
 document.addEventListener("DOMContentLoaded", () => {
   $("date-debut").value = cle(new Date());
+  chargerDevis();
   afficherIndispos();
-  afficherHypotheses(null);
 
+  // Planifier
   $("choix-chantier").addEventListener("change", (e) => choisirChantier(+e.target.value));
   $("liste-taches").addEventListener("input", surSaisieTache);
   $("liste-taches").addEventListener("change", surSaisieTache);
-  $("btn-reinitialiser").addEventListener("click", () => choisirChantier(+$("choix-chantier").value || 0));
+  $("btn-reinitialiser").addEventListener("click", () => {
+    if (etat.chantier) { delete dv.quantites[etat.chantier.id]; delete dv.parChantier[etat.chantier.id]; sauverDevis(); }
+    choisirChantier(+$("choix-chantier").value || 0);
+  });
+  $("zone-quantite").addEventListener("input", (e) => { if (e.target.id === "qte-chantier") changerQuantite(e.target.value); });
+  $("zone-quantite").addEventListener("click", (e) => { if (e.target.id === "qte-ref") { changerQuantite(etat.chantier.qteRef); $("qte-chantier").value = etat.chantier.qteRef; } });
   $("btn-calculer").addEventListener("click", lancerCalcul);
   $("btn-ics").addEventListener("click", exporterICS);
-  $("btn-imprimer").addEventListener("click", () => window.print());
+  $("btn-imprimer").addEventListener("click", () => imprimer("imprime-planning"));
+  $("btn-devis-depuis-planning").addEventListener("click", () => changerVue("devis"));
   $("effectif-dispo").addEventListener("input", () => afficherHypotheses(etat.planning));
-
   $("btn-ajout-indispo").addEventListener("click", () => {
     const v = $("date-indispo").value;
     if (v && !etat.indispos.includes(v)) etat.indispos.push(v);
@@ -2049,6 +2063,12 @@ document.addEventListener("DOMContentLoaded", () => {
     etat.indispos = etat.indispos.filter((x) => x !== k);
     afficherIndispos();
   });
+
+  // Devis
+  $("vue-devis").addEventListener("input", surSaisieDevis);
+  $("vue-devis").addEventListener("click", surClicDevis);
+  $("dv-imprimer").addEventListener("click", () => imprimer("imprime-devis"));
+  window.addEventListener("afterprint", () => document.body.classList.remove("imprime-devis", "imprime-planning"));
 
   // Onglets et éditeur
   document.querySelectorAll("nav.onglets button").forEach((b) => b.addEventListener("click", () => changerVue(b.dataset.vue)));
@@ -2067,26 +2087,6 @@ document.addEventListener("DOMContentLoaded", () => {
   $("ed-importer").addEventListener("click", () => $("ed-fichier").click());
   $("ed-fichier").addEventListener("change", importerFichier);
   $("ed-origine").addEventListener("click", revenirOrigine);
-  // Entreprise et client : gardés dans le navigateur entre deux visites
-  const CHAMPS_INFOS = ["entreprise-nom", "entreprise-resp", "client-nom", "client-adresse", "client-tel"];
-  try {
-    const infos = JSON.parse(localStorage.getItem("chantier-planner-infos") || "{}");
-    CHAMPS_INFOS.forEach((id) => { if (infos[id]) $(id).value = infos[id]; });
-  } catch (e) { /* rien */ }
-  $("section-infos").addEventListener("input", () => {
-    const infos = {};
-    CHAMPS_INFOS.forEach((id) => { infos[id] = $(id).value; });
-    try { localStorage.setItem("chantier-planner-infos", JSON.stringify(infos)); } catch (e) { /* rien */ }
-  });
-
-  // Devis
-  chargerDevis();
-  $("vue-devis").addEventListener("input", surSaisieDevis);
-  $("vue-devis").addEventListener("click", surClicDevis);
-  $("dv-imprimer").addEventListener("click", imprimerDevis);
-  $("dv-reset").addEventListener("click", reinitialiserDevis);
-  window.addEventListener("afterprint", () => document.body.classList.remove("imprime-devis"));
-
   window.addEventListener("beforeunload", (e) => { if (ed.modifie) { e.preventDefault(); e.returnValue = ""; } });
 
   window.addEventListener("online", majHorsLigne);
