@@ -1,0 +1,223 @@
+{
+  "chantiers": [
+    {
+      "id": "elagage-oliviers",
+      "nom": "Élagage d'oliviers",
+      "taches": [
+        {
+          "id": "reperage",
+          "nom": "Repérage et inspection du terrain",
+          "duree_jours": 0.5,
+          "effectif": 1,
+          "materiel": "",
+          "apres": []
+        },
+        {
+          "id": "balisage",
+          "nom": "Balisage et sécurisation",
+          "duree_jours": 0.5,
+          "effectif": 2,
+          "materiel": "Rubalise, piquets, panneaux",
+          "apres": ["reperage"]
+        },
+        {
+          "id": "preparation",
+          "nom": "Préparation du matériel et des EPI",
+          "duree_jours": 0.5,
+          "effectif": 1,
+          "materiel": "EPI, outils de coupe",
+          "apres": ["reperage"]
+        },
+        {
+          "id": "elagage",
+          "nom": "Élagage des oliviers",
+          "effectif": 2,
+          "materiel": "Sécateurs, scie, perche",
+          "apres": ["balisage", "preparation"],
+          "sous_taches": [
+            { "nom": "Suppression du bois mort et des gourmands", "duree_jours": 1 },
+            { "nom": "Éclaircie et taille de forme", "duree_jours": 1.5 }
+          ],
+          "commentaire": "Exemple à discuter : 2 à 3 jours selon la taille des arbres"
+        },
+        {
+          "id": "ramassage",
+          "nom": "Ramassage des branches",
+          "duree_jours": 1,
+          "effectif": 2,
+          "materiel": "",
+          "apres": ["elagage"]
+        },
+        {
+          "id": "broyage",
+          "nom": "Broyage ou évacuation des déchets verts",
+          "duree_jours": 1,
+          "effectif": 2,
+          "materiel": "Broyeur ou remorque",
+          "apres": ["ramassage"]
+        },
+        {
+          "id": "nettoyage",
+          "nom": "Nettoyage et remise en état",
+          "duree_jours": 0.5,
+          "effectif": 2,
+          "materiel": "",
+          "apres": ["broyage"]
+        },
+        {
+          "id": "controle",
+          "nom": "Contrôle final",
+          "duree_jours": 0.5,
+          "effectif": 1,
+          "materiel": "",
+          "apres": ["nettoyage"]
+        }
+      ]
+    },
+    {
+      "id": "plantation-haie",
+      "nom": "Plantation d'une haie champêtre (env. 50 m)",
+      "taches": [
+        {
+          "id": "reperage",
+          "nom": "Repérage, implantation et repérage des réseaux",
+          "duree_jours": 0.5,
+          "effectif": 1,
+          "materiel": "Plan, décamètre, bombe de traçage",
+          "apres": []
+        },
+        {
+          "id": "preparation",
+          "nom": "Préparation du matériel, des plants et des EPI",
+          "duree_jours": 0.5,
+          "effectif": 1,
+          "materiel": "EPI, bêches, plants en jauge",
+          "apres": ["reperage"]
+        },
+        {
+          "id": "piquetage",
+          "nom": "Piquetage et traçage de la ligne de plantation",
+          "duree_jours": 0.5,
+          "effectif": 2,
+          "materiel": "Cordeau, piquets, masse",
+          "apres": ["reperage"]
+        },
+        {
+          "id": "sol",
+          "nom": "Préparation du sol",
+          "effectif": 2,
+          "materiel": "Débroussailleuse, motoculteur ou mini-pelle",
+          "apres": ["piquetage", "preparation"],
+          "sous_taches": [
+            { "nom": "Débroussaillage et désherbage de la bande", "duree_jours": 0.5 },
+            { "nom": "Décompactage et ameublissement du sol", "duree_jours": 1 }
+          ],
+          "commentaire": "Estimation à vérifier : dépend de la nature et de la compacité du sol"
+        },
+        {
+          "id": "paillage",
+          "nom": "Pose du paillage (toile biodégradable ou broyat)",
+          "duree_jours": 1,
+          "effectif": 2,
+          "materiel": "Toile de paillage, agrafes, broyat",
+          "apres": ["sol"]
+        },
+        {
+          "id": "plantation",
+          "nom": "Plantation des végétaux",
+          "duree_jours": 1.5,
+          "effectif": 2,
+          "materiel": "Plants, tuteurs, protections anti-gibier, bêches",
+          "apres": ["paillage"],
+          "commentaire": "Estimation à vérifier : environ 2 plants par mètre"
+        },
+        {
+          "id": "arrosage",
+          "nom": "Arrosage de plantation",
+          "duree_jours": 0.5,
+          "effectif": 1,
+          "materiel": "Tonne à eau ou tuyau",
+          "apres": ["plantation"]
+        },
+        {
+          "id": "nettoyage",
+          "nom": "Nettoyage et évacuation des déchets",
+          "duree_jours": 0.5,
+          "effectif": 2,
+          "materiel": "Remorque, balais",
+          "apres": ["plantation"]
+        },
+        {
+          "id": "controle",
+          "nom": "Contrôle final et réception",
+          "duree_jours": 0.5,
+          "effectif": 1,
+          "materiel": "",
+          "apres": ["arrosage", "nettoyage"]
+        }
+      ]
+    },
+    {
+      "id": "creation-gazon",
+      "nom": "Création d'une pelouse par semis (env. 300 m²)",
+      "taches": [
+        {
+          "id": "reperage",
+          "nom": "Repérage et inspection du terrain",
+          "duree_jours": 0.5,
+          "effectif": 1,
+          "materiel": "",
+          "apres": []
+        },
+        {
+          "id": "desherbage",
+          "nom": "Désherbage et retrait des cailloux",
+          "duree_jours": 0.5,
+          "effectif": 2,
+          "materiel": "Râteaux, brouette",
+          "apres": ["reperage"]
+        },
+        {
+          "id": "travail-sol",
+          "nom": "Travail du sol",
+          "duree_jours": 1,
+          "effectif": 2,
+          "materiel": "Motoculteur",
+          "apres": ["desherbage"]
+        },
+        {
+          "id": "nivellement",
+          "nom": "Nivellement et affinage du lit de semence",
+          "duree_jours": 0.5,
+          "effectif": 2,
+          "materiel": "Râteaux, rouleau, règle",
+          "apres": ["travail-sol"]
+        },
+        {
+          "id": "semis",
+          "nom": "Semis, enfouissement et roulage",
+          "duree_jours": 0.5,
+          "effectif": 2,
+          "materiel": "Semences, semoir, rouleau",
+          "apres": ["nivellement"]
+        },
+        {
+          "id": "arrosage",
+          "nom": "Premier arrosage",
+          "duree_jours": 0.5,
+          "effectif": 1,
+          "materiel": "Arroseur, tuyau",
+          "apres": ["semis"]
+        },
+        {
+          "id": "controle",
+          "nom": "Contrôle final et conseils d'entretien au client",
+          "duree_jours": 0.5,
+          "effectif": 1,
+          "materiel": "",
+          "apres": ["arrosage"]
+        }
+      ]
+    }
+  ]
+}

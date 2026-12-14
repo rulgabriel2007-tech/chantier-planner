@@ -1,0 +1,1070 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chantier Planner — Planification de chantiers paysagers</title>
+<meta name="description" content="Planification de chantiers paysagers : tâches, durées, jours ouvrés et export calendrier.">
+<meta name="theme-color" content="#2f6b3a">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Chantier Planner">
+<style>
+  :root {
+    --vert: #2f6b3a;
+    --vert-fonce: #1f4a28;
+    --vert-clair: #e8f2e9;
+    --fond: #f6f7f4;
+    --carte: #ffffff;
+    --texte: #1d241e;
+    --gris: #5d6a60;
+    --bord: #d7ddd5;
+    --rouge: #b3261e;
+    --rouge-clair: #fdecea;
+    --orange: #8a5a00;
+    --orange-clair: #fff4dc;
+    --rayon: 10px;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    background: var(--fond);
+    color: var(--texte);
+    line-height: 1.45;
+    font-size: 16px;
+  }
+  header {
+    background: var(--vert);
+    color: #fff;
+    padding: 14px 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  header img { width: 40px; height: 40px; border-radius: 8px; background: #fff; }
+  header h1 { font-size: 1.25rem; margin: 0; }
+  header p { margin: 0; font-size: .85rem; opacity: .85; }
+  main { max-width: 1000px; margin: 0 auto; padding: 16px; }
+  section.carte {
+    background: var(--carte);
+    border: 1px solid var(--bord);
+    border-radius: var(--rayon);
+    padding: 16px;
+    margin-bottom: 16px;
+  }
+  h2 { font-size: 1.1rem; margin: 0 0 12px; color: var(--vert-fonce); }
+  h3 { font-size: 1rem; margin: 16px 0 8px; }
+  label { display: block; font-size: .85rem; color: var(--gris); margin-bottom: 4px; }
+  input, select, button { font: inherit; }
+  input[type=text], input[type=date], input[type=number], input[type=email], input[type=tel], select {
+    width: 100%;
+    padding: 9px 10px;
+    border: 1px solid var(--bord);
+    border-radius: 8px;
+    background: #fff;
+    color: var(--texte);
+  }
+  input:focus, select:focus, button:focus-visible { outline: 2px solid var(--vert); outline-offset: 1px; }
+  .grille { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+  button {
+    border: none;
+    border-radius: 8px;
+    padding: 10px 16px;
+    cursor: pointer;
+    background: var(--vert);
+    color: #fff;
+    font-weight: 600;
+  }
+  button:hover { background: var(--vert-fonce); }
+  button.secondaire { background: #fff; color: var(--vert-fonce); border: 1px solid var(--vert); }
+  button.secondaire:hover { background: var(--vert-clair); }
+  button.petit { padding: 4px 10px; font-size: .85rem; }
+  .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+
+  /* Tâches */
+  .tache {
+    border: 1px solid var(--bord);
+    border-radius: 8px;
+    padding: 12px;
+    margin-bottom: 10px;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 4px 12px;
+  }
+  .tache.exclue { opacity: .5; background: #fafafa; }
+  .tache input[type=checkbox] { width: 22px; height: 22px; margin-top: 2px; accent-color: var(--vert); }
+  .tache .titre { font-weight: 600; }
+  .tache .meta { font-size: .85rem; color: var(--gris); }
+  .tache .commentaire { font-size: .85rem; color: var(--orange); font-style: italic; }
+  .tache .champs { grid-column: 2; display: flex; flex-wrap: wrap; gap: 10px; margin-top: 6px; }
+  .tache .champs > div { width: 130px; }
+  .sous-taches { grid-column: 2; margin-top: 6px; padding-left: 10px; border-left: 3px solid var(--vert-clair); }
+  .sous-tache { display: flex; align-items: center; gap: 8px; margin: 4px 0; font-size: .9rem; }
+  .sous-tache span { flex: 1; }
+  .sous-tache input { width: 90px !important; }
+  .total {
+    font-size: 1.05rem;
+    font-weight: 700;
+    background: var(--vert-clair);
+    padding: 10px 12px;
+    border-radius: 8px;
+  }
+
+  /* Dates d'indisponibilité */
+  .puces { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .puce {
+    background: var(--vert-clair);
+    border-radius: 999px;
+    padding: 4px 6px 4px 12px;
+    font-size: .85rem;
+    display: inline-flex; align-items: center; gap: 6px;
+  }
+  .puce button { background: transparent; color: var(--rouge); padding: 0 6px; font-size: 1rem; }
+  .ligne { display: flex; gap: 8px; align-items: flex-end; }
+  .ligne > div { flex: 1; }
+
+  /* Messages */
+  .alerte, .info, .avert {
+    border-radius: 8px;
+    padding: 10px 12px;
+    margin: 10px 0;
+    font-size: .95rem;
+  }
+  .alerte { background: var(--rouge-clair); color: var(--rouge); border: 1px solid #f2b8b5; font-weight: 600; }
+  .avert { background: var(--orange-clair); color: var(--orange); border: 1px solid #f0d28c; }
+  .info { background: var(--vert-clair); color: var(--vert-fonce); border: 1px solid #c4dcc7; }
+  .vide { color: var(--gris); font-style: italic; }
+
+  /* Tableaux */
+  .tableau-defilant { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: .92rem; }
+  th, td { border-bottom: 1px solid var(--bord); padding: 8px 6px; text-align: left; vertical-align: top; }
+  th { background: var(--vert-clair); color: var(--vert-fonce); font-weight: 600; }
+  td.date { white-space: nowrap; font-weight: 600; }
+  .tag { display: inline-block; background: #eef1ec; border-radius: 6px; padding: 2px 8px; margin: 2px 0; }
+  .tag small { color: var(--gris); }
+  .resume-fin { font-size: 1.1rem; font-weight: 700; }
+
+  details.hypotheses {
+    border: 1px dashed var(--vert);
+    border-radius: 8px;
+    padding: 10px 12px;
+    background: #fbfdfb;
+    margin-top: 12px;
+  }
+  details.hypotheses summary { cursor: pointer; font-weight: 600; color: var(--vert-fonce); }
+  details.hypotheses ul { margin: 8px 0 0; padding-left: 20px; font-size: .92rem; }
+
+  #hors-ligne {
+    position: fixed; bottom: 12px; left: 50%; transform: translateX(-50%);
+    background: #333; color: #fff; padding: 8px 16px; border-radius: 999px;
+    font-size: .85rem; z-index: 10; display: none;
+    box-shadow: 0 2px 8px rgba(0,0,0,.25);
+  }
+  footer { text-align: center; font-size: .8rem; color: var(--gris); padding: 16px; }
+
+  @media (max-width: 560px) {
+    main { padding: 10px; }
+    section.carte { padding: 12px; }
+    .tache .champs > div { width: calc(50% - 5px); }
+  }
+  @media print {
+    header, .actions, #hors-ligne, #section-chantier, #section-infos, #section-dates, footer, .no-print { display: none !important; }
+    section.carte { border: none; padding: 0; }
+    details.hypotheses { display: block; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <img src="icon-192.png" alt="">
+  <div>
+    <h1>Chantier Planner</h1>
+    <p>Planification de chantiers paysagers</p>
+  </div>
+</header>
+
+<main>
+  <div id="erreur-chargement"></div>
+
+  <!-- 1. Choix du chantier -->
+  <section class="carte" id="section-chantier">
+    <h2>1. Type de chantier</h2>
+    <label for="choix-chantier">Chantier à planifier</label>
+    <select id="choix-chantier" disabled>
+      <option>Chargement de chantiers.json…</option>
+    </select>
+  </section>
+
+  <!-- 2. Entreprise et client -->
+  <section class="carte" id="section-infos">
+    <h2>2. Entreprise et client</h2>
+    <div class="info">Données fictives uniquement : ce site est public.</div>
+    <div class="grille">
+      <div><label for="entreprise-nom">Entreprise</label><input type="text" id="entreprise-nom" placeholder="Ex. : Paysages du Sud (fictif)"></div>
+      <div><label for="entreprise-resp">Responsable de chantier</label><input type="text" id="entreprise-resp" placeholder="Ex. : Chef d'équipe"></div>
+      <div><label for="client-nom">Client</label><input type="text" id="client-nom" placeholder="Ex. : M. Dupont (fictif)"></div>
+      <div><label for="client-adresse">Adresse du chantier</label><input type="text" id="client-adresse" placeholder="Ex. : 1 rue des Oliviers, 34000"></div>
+      <div><label for="client-tel">Téléphone client</label><input type="tel" id="client-tel" placeholder="Ex. : 06 00 00 00 00"></div>
+    </div>
+  </section>
+
+  <!-- 3. Tâches -->
+  <section class="carte" id="section-taches">
+    <h2>3. Tâches du chantier</h2>
+    <p class="meta" style="color:var(--gris);font-size:.9rem;margin-top:0">
+      Cochez les tâches à réaliser et ajustez durées (en jours, par pas de 0,5) et effectifs. Ces modifications
+      ne changent pas le fichier <code>chantiers.json</code>.
+    </p>
+    <div id="liste-taches"><p class="vide">Aucun chantier chargé.</p></div>
+    <div class="total" id="total">Total : —</div>
+    <div class="actions">
+      <button class="secondaire" id="btn-reinitialiser" type="button">Revenir aux valeurs du fichier</button>
+    </div>
+  </section>
+
+  <!-- 4. Dates et équipe -->
+  <section class="carte" id="section-dates">
+    <h2>4. Dates et équipe</h2>
+    <div class="grille">
+      <div><label for="date-debut">Date de début</label><input type="date" id="date-debut"></div>
+      <div><label for="date-limite">Date limite (facultative)</label><input type="date" id="date-limite"></div>
+      <div><label for="effectif-dispo">Effectif disponible dans l'équipe</label><input type="number" id="effectif-dispo" min="1" step="1" value="2"></div>
+    </div>
+    <h3>Jours d'indisponibilité</h3>
+    <div class="ligne">
+      <div><label for="date-indispo">Ajouter une date</label><input type="date" id="date-indispo"></div>
+      <button type="button" id="btn-ajout-indispo">Ajouter</button>
+    </div>
+    <div class="puces" id="liste-indispo"></div>
+    <div class="actions">
+      <button type="button" id="btn-calculer">Calculer / recalculer le planning</button>
+    </div>
+  </section>
+
+  <!-- 5. Planning -->
+  <section class="carte" id="section-planning">
+    <h2>5. Planning</h2>
+    <div id="messages-planning"></div>
+    <div id="resultat-planning"><p class="vide">Cliquez sur « Calculer le planning ».</p></div>
+    <div class="actions no-print">
+      <button type="button" id="btn-ics" disabled>Exporter le planning (.ics)</button>
+      <button type="button" class="secondaire" id="btn-imprimer" disabled>Imprimer</button>
+    </div>
+    <details class="hypotheses" id="hypotheses" open>
+      <summary>Hypothèses de calcul</summary>
+      <ul id="liste-hypotheses"></ul>
+    </details>
+  </section>
+</main>
+
+<div id="hors-ligne" role="status">Vous êtes hors ligne — dernière version enregistrée utilisée</div>
+
+<footer>Chantier Planner — TP Vibe Coding BTSA Aménagements paysagers · Données fictives</footer>
+
+<script>
+"use strict";
+
+/* =========================================================
+   Constantes
+   ========================================================= */
+const FICHIER_DONNEES = "chantiers.json";     // chemin relatif (GitHub Pages en sous-dossier)
+const DEMI_JOURNEES = [
+  { nom: "Matin", debut: "08:00", fin: "12:00", hDebut: 8, hFin: 12 },
+  { nom: "Après-midi", debut: "14:00", fin: "18:00", hDebut: 14, hFin: 18 }
+];
+const JOURS_SEMAINE = ["dimanche", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi"];
+const MOIS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"];
+const LIMITE_DEMI_JOURNEES = 4000; // sécurité anti-boucle infinie (~ 8 ans ouvrés)
+
+/* =========================================================
+   État de l'application
+   ========================================================= */
+const etat = {
+  donnees: null,        // contenu de chantiers.json
+  chantier: null,       // copie modifiable du chantier choisi
+  indispos: [],         // dates "AAAA-MM-JJ"
+  planning: null        // dernier résultat calculé
+};
+
+const $ = (id) => document.getElementById(id);
+
+/* =========================================================
+   Outils dates (toujours en heure locale)
+   ========================================================= */
+function cle(d) {
+  const m = String(d.getMonth() + 1).padStart(2, "0");
+  const j = String(d.getDate()).padStart(2, "0");
+  return `${d.getFullYear()}-${m}-${j}`;
+}
+function depuisCle(s) {
+  const [a, m, j] = s.split("-").map(Number);
+  return new Date(a, m - 1, j);
+}
+function ajouterJours(d, n) {
+  const r = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+  r.setDate(r.getDate() + n);
+  return r;
+}
+function dateLongue(d) {
+  return `${JOURS_SEMAINE[d.getDay()]} ${d.getDate()} ${MOIS[d.getMonth()]} ${d.getFullYear()}`;
+}
+function dateCourte(d) {
+  return `${JOURS_SEMAINE[d.getDay()].slice(0, 3)}. ${String(d.getDate()).padStart(2, "0")}/${String(d.getMonth() + 1).padStart(2, "0")}/${d.getFullYear()}`;
+}
+function nombreFr(n) {
+  return String(n).replace(".", ",");
+}
+function joursTexte(n) {
+  return `${nombreFr(n)} jour${n > 1 ? "s" : ""}`;
+}
+
+/* Dimanche de Pâques (algorithme de Meeus / Jones / Butcher) */
+function paques(annee) {
+  const a = annee % 19, b = Math.floor(annee / 100), c = annee % 100;
+  const d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25);
+  const g = Math.floor((b - f + 1) / 3);
+  const h = (19 * a + b - d - g + 15) % 30;
+  const i = Math.floor(c / 4), k = c % 4;
+  const l = (32 + 2 * e + 2 * i - h - k) % 7;
+  const m = Math.floor((a + 11 * h + 22 * l) / 451);
+  const mois = Math.floor((h + l - 7 * m + 114) / 31);
+  const jour = ((h + l - 7 * m + 114) % 31) + 1;
+  return new Date(annee, mois - 1, jour);
+}
+
+/* Jours fériés français (métropole) d'une année : Map "AAAA-MM-JJ" -> nom */
+const cacheFeries = {};
+function joursFeries(annee) {
+  if (cacheFeries[annee]) return cacheFeries[annee];
+  const p = paques(annee);
+  const liste = [
+    [new Date(annee, 0, 1), "Jour de l'an"],
+    [ajouterJours(p, 1), "Lundi de Pâques"],
+    [new Date(annee, 4, 1), "Fête du Travail"],
+    [new Date(annee, 4, 8), "Victoire 1945"],
+    [ajouterJours(p, 39), "Ascension"],
+    [ajouterJours(p, 50), "Lundi de Pentecôte"],
+    [new Date(annee, 6, 14), "Fête nationale"],
+    [new Date(annee, 7, 15), "Assomption"],
+    [new Date(annee, 10, 1), "Toussaint"],
+    [new Date(annee, 10, 11), "Armistice 1918"],
+    [new Date(annee, 11, 25), "Noël"]
+  ];
+  const map = new Map();
+  liste.forEach(([d, nom]) => map.set(cle(d), nom));
+  cacheFeries[annee] = map;
+  return map;
+}
+function nomFerie(d) {
+  return joursFeries(d.getFullYear()).get(cle(d)) || null;
+}
+
+/* =========================================================
+   Chargement de chantiers.json
+   ========================================================= */
+function positionVersLigne(texte, pos) {
+  const avant = texte.slice(0, pos);
+  const ligne = avant.split("\n").length;
+  const colonne = pos - avant.lastIndexOf("\n");
+  return { ligne, colonne };
+}
+
+function analyserErreurJSON(texte, err) {
+  const msg = String(err && err.message || err);
+  let ligne = null, colonne = null;
+  let m = msg.match(/line (\d+) column (\d+)/i);
+  if (m) { ligne = +m[1]; colonne = +m[2]; }
+  else {
+    m = msg.match(/position (\d+)/i);
+    if (m) ({ ligne, colonne } = positionVersLigne(texte, +m[1]));
+  }
+  let html = `<strong>Le fichier ${FICHIER_DONNEES} contient une erreur d'écriture JSON.</strong><br>`;
+  if (ligne) {
+    const lignes = texte.split("\n");
+    const extrait = lignes[ligne - 1] !== undefined ? lignes[ligne - 1].trim() : "";
+    html += `Problème repéré vers la <strong>ligne ${ligne}</strong> (colonne ${colonne})` +
+      (extrait ? ` : <code>${echapper(extrait)}</code>` : "") + ".<br>" +
+      "L'erreur réelle est souvent sur cette ligne ou juste au-dessus.<br>";
+  }
+  html += "Vérifiez : virgule oubliée ou en trop (pas de virgule après le dernier élément), " +
+    "guillemets droits \" autour des textes, nombres avec un point (0.5 et non 0,5).<br>" +
+    `<small>Message technique : ${echapper(msg)}</small>`;
+  return html;
+}
+
+function verifierStructure(donnees) {
+  const pb = [];
+  if (!donnees || !Array.isArray(donnees.chantiers)) {
+    pb.push("Le fichier doit contenir une liste « chantiers » : { \"chantiers\": [ … ] }.");
+    return pb;
+  }
+  if (donnees.chantiers.length === 0) pb.push("La liste « chantiers » est vide.");
+  donnees.chantiers.forEach((c, ic) => {
+    const nomC = c.nom || c.id || `n°${ic + 1}`;
+    if (!c.id) pb.push(`Chantier « ${nomC} » : champ « id » manquant.`);
+    if (!c.nom) pb.push(`Chantier n°${ic + 1} : champ « nom » manquant.`);
+    if (!Array.isArray(c.taches) || c.taches.length === 0) {
+      pb.push(`Chantier « ${nomC} » : aucune tâche (champ « taches »).`);
+      return;
+    }
+    const ids = new Set();
+    c.taches.forEach((t, it) => {
+      const nomT = t.nom || t.id || `n°${it + 1}`;
+      if (!t.id) pb.push(`« ${nomC} », tâche « ${nomT} » : « id » manquant.`);
+      else if (ids.has(t.id)) pb.push(`« ${nomC} » : l'id « ${t.id} » est utilisé deux fois.`);
+      ids.add(t.id);
+      if (Array.isArray(t.sous_taches) && t.sous_taches.length) {
+        t.sous_taches.forEach((s, is) => {
+          if (typeof s.duree_jours !== "number" || s.duree_jours <= 0)
+            pb.push(`« ${nomC} », tâche « ${nomT} », sous-tâche ${is + 1} : « duree_jours » doit être un nombre supérieur à 0.`);
+        });
+      } else if (typeof t.duree_jours !== "number" || t.duree_jours <= 0) {
+        pb.push(`« ${nomC} », tâche « ${nomT} » : « duree_jours » doit être un nombre supérieur à 0 (avec un point : 0.5).`);
+      }
+      if (typeof t.effectif !== "number" || t.effectif < 1)
+        pb.push(`« ${nomC} », tâche « ${nomT} » : « effectif » doit être un nombre au moins égal à 1.`);
+      if (t.apres !== undefined && !Array.isArray(t.apres))
+        pb.push(`« ${nomC} », tâche « ${nomT} » : « apres » doit être une liste, par exemple ["reperage"].`);
+    });
+    c.taches.forEach((t) => {
+      (t.apres || []).forEach((dep) => {
+        if (!ids.has(dep)) pb.push(`« ${nomC} », tâche « ${t.nom || t.id} » : dépendance « ${dep} » introuvable (id inexistant).`);
+        if (dep === t.id) pb.push(`« ${nomC} », tâche « ${t.nom || t.id} » : une tâche ne peut pas dépendre d'elle-même.`);
+      });
+    });
+  });
+  return pb;
+}
+
+async function chargerDonnees() {
+  const zone = $("erreur-chargement");
+  let reponse, texte;
+  try {
+    reponse = await fetch(FICHIER_DONNEES, { cache: "no-cache" });
+  } catch (e) {
+    zone.innerHTML = `<div class="alerte">Impossible de charger ${FICHIER_DONNEES}. ` +
+      "Ouvrez l'application depuis son adresse publiée (…github.io/chantier-planner/) et non en double-cliquant sur le fichier. " +
+      "Si vous êtes hors ligne, ouvrez-la d'abord une fois avec une connexion.</div>";
+    return;
+  }
+  if (!reponse.ok) {
+    zone.innerHTML = `<div class="alerte">Le fichier ${FICHIER_DONNEES} est introuvable (erreur ${reponse.status}). ` +
+      "Vérifiez qu'il est bien à la racine du dépôt, à côté de index.html, avec exactement ce nom.</div>";
+    return;
+  }
+  texte = await reponse.text();
+  let donnees;
+  try {
+    donnees = JSON.parse(texte);
+  } catch (e) {
+    zone.innerHTML = `<div class="alerte">${analyserErreurJSON(texte, e)}</div>`;
+    return;
+  }
+  const problemes = verifierStructure(donnees);
+  if (problemes.length) {
+    zone.innerHTML = `<div class="alerte">Le fichier ${FICHIER_DONNEES} est lisible mais contient des incohérences :<ul>` +
+      problemes.map((p) => `<li>${echapper(p)}</li>`).join("") + "</ul></div>";
+    if (!donnees || !Array.isArray(donnees.chantiers) || !donnees.chantiers.length) return;
+  } else {
+    zone.innerHTML = "";
+  }
+  etat.donnees = donnees;
+  remplirListeChantiers();
+}
+
+/* =========================================================
+   Chantier et tâches
+   ========================================================= */
+function remplirListeChantiers() {
+  const sel = $("choix-chantier");
+  sel.innerHTML = etat.donnees.chantiers
+    .map((c, i) => `<option value="${i}">${echapper(c.nom || c.id)}</option>`)
+    .join("");
+  sel.disabled = false;
+  choisirChantier(0);
+}
+
+function choisirChantier(index) {
+  const source = etat.donnees.chantiers[index];
+  // Copie modifiable : on ne touche jamais aux valeurs d'origine
+  etat.chantier = {
+    id: source.id,
+    nom: source.nom,
+    taches: source.taches.map((t) => ({
+      id: t.id,
+      nom: t.nom,
+      materiel: t.materiel || "",
+      commentaire: t.commentaire || "",
+      apres: Array.isArray(t.apres) ? t.apres.slice() : [],
+      effectif: Number(t.effectif) || 1,
+      incluse: true,
+      sous_taches: Array.isArray(t.sous_taches) && t.sous_taches.length
+        ? t.sous_taches.map((s) => ({ nom: s.nom, duree_jours: Number(s.duree_jours) }))
+        : null,
+      duree_jours: Array.isArray(t.sous_taches) && t.sous_taches.length ? null : Number(t.duree_jours)
+    }))
+  };
+  etat.planning = null;
+  afficherTaches();
+  afficherResultatVide();
+}
+
+function dureeTache(t) {
+  if (t.sous_taches) return t.sous_taches.reduce((s, st) => s + (Number(st.duree_jours) || 0), 0);
+  return Number(t.duree_jours) || 0;
+}
+function tacheParId(id) {
+  return etat.chantier.taches.find((t) => t.id === id);
+}
+
+function afficherTaches() {
+  const zone = $("liste-taches");
+  zone.innerHTML = etat.chantier.taches.map((t, i) => {
+    const deps = t.apres.length
+      ? "Après : " + t.apres.map((d) => echapper((tacheParId(d) || { nom: d }).nom)).join(", ")
+      : "Aucune dépendance (peut commencer en premier)";
+    let html = `<div class="tache ${t.incluse ? "" : "exclue"}" data-i="${i}">
+      <input type="checkbox" data-champ="incluse" data-i="${i}" ${t.incluse ? "checked" : ""} aria-label="Réaliser ${echapper(t.nom)}">
+      <div>
+        <div class="titre">${echapper(t.nom)}</div>
+        <div class="meta">${deps}${t.materiel ? " · Matériel : " + echapper(t.materiel) : ""}</div>
+        ${t.commentaire ? `<div class="commentaire">${echapper(t.commentaire)}</div>` : ""}
+      </div>
+      <div class="champs">`;
+    if (t.sous_taches) {
+      html += `<div><label>Durée (somme)</label><input type="text" value="${joursTexte(dureeTache(t))}" disabled data-total="${i}"></div>`;
+    } else {
+      html += `<div><label for="d-${i}">Durée (jours)</label><input type="number" id="d-${i}" min="0.5" step="0.5" value="${t.duree_jours}" data-champ="duree" data-i="${i}"></div>`;
+    }
+    html += `<div><label for="e-${i}">Effectif (pers.)</label><input type="number" id="e-${i}" min="1" step="1" value="${t.effectif}" data-champ="effectif" data-i="${i}"></div>
+      </div>`;
+    if (t.sous_taches) {
+      html += `<div class="sous-taches">` + t.sous_taches.map((s, j) =>
+        `<div class="sous-tache"><span>↳ ${echapper(s.nom)}</span>
+          <input type="number" min="0.5" step="0.5" value="${s.duree_jours}" data-champ="sous" data-i="${i}" data-j="${j}" aria-label="Durée de ${echapper(s.nom)} en jours"> j</div>`
+      ).join("") + `</div>`;
+    }
+    html += `</div>`;
+    return html;
+  }).join("");
+  afficherTotal();
+}
+
+function afficherTotal() {
+  const incluses = etat.chantier.taches.filter((t) => t.incluse);
+  const total = incluses.reduce((s, t) => s + dureeTache(t), 0);
+  const jp = incluses.reduce((s, t) => s + dureeTache(t) * t.effectif, 0);
+  $("total").innerHTML = `Total des durées : ${joursTexte(total)} ` +
+    `<span style="font-weight:400;font-size:.9rem">(${incluses.length} tâche${incluses.length > 1 ? "s" : ""} cochée${incluses.length > 1 ? "s" : ""} · ${nombreFr(jp)} jours-personnes)</span>`;
+}
+
+function surSaisieTache(e) {
+  const el = e.target;
+  const champ = el.dataset.champ;
+  if (!champ) return;
+  const t = etat.chantier.taches[+el.dataset.i];
+  if (champ === "incluse") {
+    t.incluse = el.checked;
+    el.closest(".tache").classList.toggle("exclue", !t.incluse);
+  } else if (champ === "duree") {
+    t.duree_jours = parseFloat(String(el.value).replace(",", ".")) || 0;
+  } else if (champ === "effectif") {
+    t.effectif = parseInt(el.value, 10) || 0;
+  } else if (champ === "sous") {
+    t.sous_taches[+el.dataset.j].duree_jours = parseFloat(String(el.value).replace(",", ".")) || 0;
+    const tot = document.querySelector(`[data-total="${el.dataset.i}"]`);
+    if (tot) tot.value = joursTexte(dureeTache(t));
+  }
+  afficherTotal();
+}
+
+/* =========================================================
+   Jours d'indisponibilité
+   ========================================================= */
+function afficherIndispos() {
+  const zone = $("liste-indispo");
+  if (!etat.indispos.length) { zone.innerHTML = `<span class="vide">Aucune date.</span>`; return; }
+  zone.innerHTML = etat.indispos.slice().sort().map((k) =>
+    `<span class="puce">${dateCourte(depuisCle(k))}<button type="button" data-suppr="${k}" aria-label="Supprimer cette date">×</button></span>`
+  ).join("");
+}
+
+/* =========================================================
+   Calcul du planning
+   ========================================================= */
+
+/* Tri topologique (ordre du fichier conservé). Renvoie null si boucle. */
+function ordreTopologique(taches) {
+  const ids = new Set(taches.map((t) => t.id));
+  const restant = new Map(taches.map((t) => [t.id, t.apres.filter((d) => ids.has(d)).length]));
+  const ordre = [];
+  const faites = new Set();
+  let progres = true;
+  while (ordre.length < taches.length && progres) {
+    progres = false;
+    for (const t of taches) {
+      if (faites.has(t.id)) continue;
+      if (t.apres.filter((d) => ids.has(d)).every((d) => faites.has(d))) {
+        ordre.push(t); faites.add(t.id); progres = true;
+        break; // on repart du début pour garder l'ordre du fichier
+      }
+    }
+  }
+  return ordre.length === taches.length ? ordre : null;
+}
+
+/* Générateur de demi-journées travaillées */
+function* demiJourneesOuvrees(debut, indisposSet, exclus) {
+  let d = new Date(debut.getFullYear(), debut.getMonth(), debut.getDate());
+  while (true) {
+    const jour = d.getDay();
+    const k = cle(d);
+    const ferie = nomFerie(d);
+    if (jour === 0 || jour === 6) {
+      // week-end : rien à noter
+    } else if (ferie) {
+      exclus.push({ date: new Date(d), raison: `Férié (${ferie})` });
+    } else if (indisposSet.has(k)) {
+      exclus.push({ date: new Date(d), raison: "Indisponibilité" });
+    } else {
+      yield { date: new Date(d), demi: 0 };
+      yield { date: new Date(d), demi: 1 };
+    }
+    d = ajouterJours(d, 1);
+  }
+}
+
+function calculerPlanning(options) {
+  const { debut, equipe, indispos } = options;
+  const messages = { alertes: [], avertissements: [] };
+  const exclus = [];
+
+  const incluses = etat.chantier.taches.filter((t) => t.incluse);
+  if (!incluses.length) {
+    messages.alertes.push("Aucune tâche cochée : rien à planifier.");
+    return { messages };
+  }
+  const idsInclus = new Set(incluses.map((t) => t.id));
+
+  // Préparation des tâches : durée en demi-journées
+  const taches = incluses.map((t) => {
+    const duree = dureeTache(t);
+    let demi = duree * 2;
+    if (!Number.isInteger(demi)) {
+      const arrondi = Math.ceil(demi);
+      messages.avertissements.push(`« ${t.nom} » : durée ${nombreFr(duree)} j arrondie à ${nombreFr(arrondi / 2)} j (le planning fonctionne par demi-journées).`);
+      demi = arrondi;
+    }
+    return {
+      id: t.id, nom: t.nom, materiel: t.materiel,
+      effectif: t.effectif, duree, demi,
+      apres: t.apres.filter((d) => idsInclus.has(d)),
+      ignorees: t.apres.filter((d) => !idsInclus.has(d))
+    };
+  });
+
+  // Contrôles
+  taches.forEach((t) => {
+    if (t.duree <= 0) messages.alertes.push(`« ${t.nom} » : la durée doit être supérieure à 0.`);
+    if (!t.effectif || t.effectif < 1) messages.alertes.push(`« ${t.nom} » : l'effectif doit être au moins de 1 personne.`);
+    if (t.apres.includes(t.id)) messages.alertes.push(`« ${t.nom} » ne peut pas dépendre d'elle-même.`);
+    if (t.effectif > equipe) messages.alertes.push(
+      `« ${t.nom} » demande ${t.effectif} personne${t.effectif > 1 ? "s" : ""} alors que l'équipe disponible n'en compte que ${equipe}. ` +
+      "Elle est placée seule dans le planning, mais il faut renforcer l'équipe (ou réduire l'effectif de la tâche).");
+    if (t.ignorees.length) messages.avertissements.push(
+      `« ${t.nom} » dépendait de tâche(s) décochée(s) (${t.ignorees.map((d) => (tacheParId(d) || { nom: d }).nom).join(", ")}) : cette dépendance est ignorée.`);
+  });
+  if (taches.some((t) => t.duree <= 0 || !t.effectif || t.effectif < 1)) return { messages };
+
+  const ordre = ordreTopologique(taches);
+  if (!ordre) {
+    messages.alertes.push("Boucle de dépendances détectée (par exemple A après B et B après A) : vérifiez les champs « apres » dans chantiers.json.");
+    return { messages };
+  }
+
+  // Ordonnancement par demi-journées (liste de priorité = ordre topologique)
+  const restant = new Map(taches.map((t) => [t.id, t.demi]));
+  const finIndex = new Map();     // id -> index de la demi-journée qui suit la fin
+  const debutIndex = new Map();
+  const enCours = [];
+  const creneaux = [];            // { date, demi, taches: [{tache, partie}] }
+  const gen = demiJourneesOuvrees(debut, new Set(indispos), exclus);
+  let index = 0;
+  let terminees = 0;
+
+  while (terminees < taches.length) {
+    if (index > LIMITE_DEMI_JOURNEES) {
+      messages.alertes.push("Le planning dépasse la limite de calcul : vérifiez les durées.");
+      return { messages };
+    }
+    const slot = gen.next().value;
+
+    // Démarrer les tâches prêtes si l'effectif le permet
+    let utilise = enCours.reduce((s, t) => s + t.effectif, 0);
+    for (const t of ordre) {
+      if (debutIndex.has(t.id)) continue;
+      const pret = t.apres.every((d) => finIndex.has(d) && finIndex.get(d) <= index);
+      if (!pret) continue;
+      if (t.effectif > equipe) {
+        // tâche trop gourmande : seulement si personne d'autre ne travaille
+        if (enCours.length === 0) { enCours.push(t); debutIndex.set(t.id, index); utilise = Infinity; }
+        continue;
+      }
+      if (utilise + t.effectif <= equipe) {
+        enCours.push(t); debutIndex.set(t.id, index); utilise += t.effectif;
+      }
+    }
+
+    const occupation = { date: slot.date, demi: slot.demi, taches: [] };
+    for (const t of enCours.slice()) {
+      const fait = t.demi - restant.get(t.id) + 1;
+      occupation.taches.push({ tache: t, partie: fait, totalParties: t.demi });
+      restant.set(t.id, restant.get(t.id) - 1);
+      if (restant.get(t.id) === 0) {
+        finIndex.set(t.id, index + 1);
+        enCours.splice(enCours.indexOf(t), 1);
+        terminees++;
+      }
+    }
+    creneaux.push(occupation);
+    index++;
+  }
+
+  // Résumé par tâche
+  const resume = ordre.map((t) => {
+    const s = creneaux[debutIndex.get(t.id)];
+    const f = creneaux[finIndex.get(t.id) - 1];
+    return { tache: t, debut: s, fin: f };
+  }).sort((a, b) => debutIndex.get(a.tache.id) - debutIndex.get(b.tache.id));
+
+  const dernier = creneaux[creneaux.length - 1];
+  return {
+    messages, creneaux, resume, exclus,
+    fin: { date: dernier.date, demi: dernier.demi },
+    nbDemi: creneaux.length,
+    maxSimultane: Math.max(...creneaux.map((c) => c.taches.reduce((s, x) => s + x.tache.effectif, 0)))
+  };
+}
+
+/* =========================================================
+   Affichage du planning
+   ========================================================= */
+function afficherResultatVide() {
+  $("messages-planning").innerHTML = "";
+  $("resultat-planning").innerHTML = `<p class="vide">Cliquez sur « Calculer / recalculer le planning ».</p>`;
+  $("btn-ics").disabled = true;
+  $("btn-imprimer").disabled = true;
+  afficherHypotheses(null);
+}
+
+function lireOptions() {
+  const debutTxt = $("date-debut").value;
+  const limiteTxt = $("date-limite").value;
+  const equipe = parseInt($("effectif-dispo").value, 10);
+  return {
+    debut: debutTxt ? depuisCle(debutTxt) : null,
+    limite: limiteTxt ? depuisCle(limiteTxt) : null,
+    equipe,
+    indispos: etat.indispos.slice()
+  };
+}
+
+function lancerCalcul() {
+  if (!etat.chantier) return;
+  const opts = lireOptions();
+  const zoneMsg = $("messages-planning");
+  if (!opts.debut) {
+    zoneMsg.innerHTML = `<div class="alerte">Choisissez une date de début.</div>`;
+    return;
+  }
+  if (!opts.equipe || opts.equipe < 1) {
+    zoneMsg.innerHTML = `<div class="alerte">L'effectif disponible doit être d'au moins 1 personne.</div>`;
+    return;
+  }
+  const res = calculerPlanning(opts);
+  res.options = opts;
+  etat.planning = res.creneaux ? res : null;
+
+  let html = "";
+  res.messages.alertes.forEach((m) => html += `<div class="alerte">⚠ ${echapper(m)}</div>`);
+  res.messages.avertissements.forEach((m) => html += `<div class="avert">${echapper(m)}</div>`);
+
+  if (!res.creneaux) {
+    zoneMsg.innerHTML = html;
+    $("resultat-planning").innerHTML = `<p class="vide">Planning impossible à calculer : corrigez les points ci-dessus.</p>`;
+    $("btn-ics").disabled = true; $("btn-imprimer").disabled = true;
+    afficherHypotheses(null);
+    return;
+  }
+
+  const finTexte = `${dateLongue(res.fin.date)} à ${res.fin.demi === 0 ? "12 h" : "18 h"}`;
+  if (opts.limite) {
+    // Fin acceptée si elle a lieu au plus tard le jour de la date limite
+    if (cle(res.fin.date) > cle(opts.limite)) {
+      html = `<div class="alerte">⚠ Le chantier ne peut pas être terminé avant la date limite (${dateLongue(opts.limite)}). ` +
+        `Fin prévue : ${finTexte}. Ajoutez du personnel, réduisez des durées ou décalez la date limite.</div>` + html;
+    } else {
+      html = `<div class="info">✔ Le chantier se termine dans les délais (date limite : ${dateLongue(opts.limite)}).</div>` + html;
+    }
+  }
+  zoneMsg.innerHTML = html;
+
+  const premier = res.creneaux[0];
+  let r = `<p class="resume-fin">Fin prévue : ${finTexte}</p>
+    <p>Début : ${dateLongue(premier.date)} (${premier.demi === 0 ? "matin" : "après-midi"}) ·
+    ${joursTexte(res.nbDemi / 2)} ouvrés de chantier · jusqu'à ${res.maxSimultane} personne${res.maxSimultane > 1 ? "s" : ""} en même temps.</p>`;
+
+  // Planning jour par jour
+  const parJour = new Map();
+  res.creneaux.forEach((c) => {
+    const k = cle(c.date);
+    if (!parJour.has(k)) parJour.set(k, { date: c.date, demis: [[], []] });
+    parJour.get(k).demis[c.demi] = c.taches;
+  });
+  const exclusParCle = new Map(res.exclus.map((e) => [cle(e.date), e.raison]));
+  const derniereCle = cle(res.fin.date);
+
+  r += `<h3>Planning jour par jour</h3><div class="tableau-defilant"><table>
+    <thead><tr><th>Date</th><th>Matin (8 h – 12 h)</th><th>Après-midi (14 h – 18 h)</th></tr></thead><tbody>`;
+  let d = new Date(premier.date);
+  while (cle(d) <= derniereCle) {
+    const k = cle(d);
+    const jour = d.getDay();
+    if (parJour.has(k)) {
+      const j = parJour.get(k);
+      r += `<tr><td class="date">${dateCourte(d)}</td>${j.demis.map((liste) =>
+        `<td>${liste.length ? liste.map((x) =>
+          `<div class="tag">${echapper(x.tache.nom)} <small>· ${x.tache.effectif} pers. · ${x.totalParties > 1 ? `${x.partie}/${x.totalParties}` : "0,5 j"}</small></div>`
+        ).join("") : `<span class="vide">—</span>`}</td>`).join("")}</tr>`;
+    } else if (exclusParCle.has(k)) {
+      r += `<tr><td class="date">${dateCourte(d)}</td><td colspan="2" class="vide">${echapper(exclusParCle.get(k))} — non travaillé</td></tr>`;
+    } else if (jour === 6) {
+      r += `<tr><td class="date" style="color:var(--gris)">Week-end</td><td colspan="2" class="vide">samedi et dimanche non travaillés</td></tr>`;
+    }
+    d = ajouterJours(d, 1);
+  }
+  r += `</tbody></table></div>`;
+
+  // Résumé par tâche
+  r += `<h3>Récapitulatif par tâche</h3><div class="tableau-defilant"><table>
+    <thead><tr><th>Tâche</th><th>Durée</th><th>Effectif</th><th>Début</th><th>Fin</th></tr></thead><tbody>` +
+    res.resume.map((x) => `<tr><td>${echapper(x.tache.nom)}</td><td>${joursTexte(x.tache.demi / 2)}</td><td>${x.tache.effectif}</td>
+      <td>${dateCourte(x.debut.date)} ${x.debut.demi === 0 ? "8 h" : "14 h"}</td>
+      <td>${dateCourte(x.fin.date)} ${x.fin.demi === 0 ? "12 h" : "18 h"}</td></tr>`).join("") +
+    `</tbody></table></div>`;
+
+  $("resultat-planning").innerHTML = r;
+  $("btn-ics").disabled = false;
+  $("btn-imprimer").disabled = false;
+  afficherHypotheses(res);
+}
+
+function afficherHypotheses(res) {
+  const opts = res ? res.options : lireOptions();
+  const items = [
+    "Durées en jours de travail : 1 = une journée complète, 0,5 = une demi-journée.",
+    "Horaires : matin 8 h – 12 h, après-midi 14 h – 18 h (pause de midi), du lundi au vendredi.",
+    "Exclus : samedis, dimanches, jours fériés français (dont Lundi de Pâques, Ascension et Lundi de Pentecôte, calculés pour chaque année) et jours d'indisponibilité saisis.",
+    "Une tâche ne commence qu'après la fin de toutes les tâches dont elle dépend (champ « apres »). Une tâche commencée n'est pas interrompue.",
+    `Deux tâches peuvent se dérouler en même temps seulement si elles ne dépendent pas l'une de l'autre et si la somme de leurs effectifs ne dépasse pas l'effectif disponible (${opts.equipe || "?"} pers.). Une tâche qui demande plus de personnes que l'équipe est placée seule.`,
+    "Les durées sont des estimations issues de chantiers.json (modifiables ci-dessus) ; elles ne tiennent pas compte de la météo."
+  ];
+  if (etat.chantier) {
+    const incluses = etat.chantier.taches.filter((t) => t.incluse);
+    items.push("Durées utilisées : " + incluses.map((t) => `${t.nom} = ${nombreFr(dureeTache(t))} j (${t.effectif} pers.)`).join(" ; ") + ".");
+    const exclues = etat.chantier.taches.filter((t) => !t.incluse);
+    if (exclues.length) items.push("Tâches non retenues : " + exclues.map((t) => t.nom).join(", ") + ".");
+  }
+  if (res && res.exclus.length) {
+    const jusque = cle(res.fin.date);
+    const liste = res.exclus.filter((e) => cle(e.date) <= jusque);
+    if (liste.length) items.push("Jours exclus sur la période : " + liste.map((e) => `${dateCourte(e.date)} (${e.raison})`).join(", ") + ".");
+  }
+  $("liste-hypotheses").innerHTML = items.map((i) => `<li>${echapper(i)}</li>`).join("");
+}
+
+/* =========================================================
+   Export calendrier .ics (RFC 5545)
+   ========================================================= */
+function echapperICS(s) {
+  return String(s || "").replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\r?\n/g, "\\n");
+}
+/* Plie les lignes à 75 octets (UTF-8) comme l'exige le format */
+function plierLigne(ligne) {
+  const enc = new TextEncoder();
+  if (enc.encode(ligne).length <= 75) return ligne;
+  const morceaux = [];
+  let courant = "", taille = 0, limite = 75;
+  for (const car of ligne) {
+    const t = enc.encode(car).length;
+    if (taille + t > limite) {
+      morceaux.push(courant);
+      courant = ""; taille = 0; limite = 74; // l'espace de continuation compte pour 1
+    }
+    courant += car; taille += t;
+  }
+  morceaux.push(courant);
+  return morceaux.join("\r\n ");
+}
+function dateICS(d, heure) {
+  return `${cle(d).replace(/-/g, "")}T${String(heure).padStart(2, "0")}0000`;
+}
+function horodatageUTC() {
+  return new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
+}
+
+function genererICS(res) {
+  const ch = etat.chantier;
+  const client = $("client-nom").value.trim();
+  const entreprise = $("entreprise-nom").value.trim();
+  const adresse = $("client-adresse").value.trim();
+  const responsable = $("entreprise-resp").value.trim();
+  const stamp = horodatageUTC();
+  const lignes = [
+    "BEGIN:VCALENDAR",
+    "VERSION:2.0",
+    "PRODID:-//Chantier Planner//TP BTSA Amenagements paysagers//FR",
+    "CALSCALE:GREGORIAN",
+    "METHOD:PUBLISH",
+    "X-WR-CALNAME:" + echapperICS(`Chantier – ${ch.nom}`),
+    "X-WR-TIMEZONE:Europe/Paris",
+    "BEGIN:VTIMEZONE",
+    "TZID:Europe/Paris",
+    "BEGIN:DAYLIGHT",
+    "TZOFFSETFROM:+0100",
+    "TZOFFSETTO:+0200",
+    "TZNAME:CEST",
+    "DTSTART:19700329T020000",
+    "RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=-1SU",
+    "END:DAYLIGHT",
+    "BEGIN:STANDARD",
+    "TZOFFSETFROM:+0200",
+    "TZOFFSETTO:+0100",
+    "TZNAME:CET",
+    "DTSTART:19701025T030000",
+    "RRULE:FREQ=YEARLY;BYMONTH=10;BYDAY=-1SU",
+    "END:STANDARD",
+    "END:VTIMEZONE"
+  ];
+
+  // Un événement par tâche et par jour travaillé
+  const groupes = new Map(); // "tacheId|date" -> { tache, date, demis:Set }
+  res.creneaux.forEach((c) => c.taches.forEach((x) => {
+    const k = `${x.tache.id}|${cle(c.date)}`;
+    if (!groupes.has(k)) groupes.set(k, { tache: x.tache, date: c.date, demis: new Set() });
+    groupes.get(k).demis.add(c.demi);
+  }));
+
+  let n = 0;
+  for (const g of groupes.values()) {
+    n++;
+    const hDebut = g.demis.has(0) ? 8 : 14;
+    const hFin = g.demis.has(1) ? 18 : 12;
+    const plage = g.demis.size === 2 ? "journée (8 h – 12 h et 14 h – 18 h, pause de midi)" : (g.demis.has(0) ? "matin (8 h – 12 h)" : "après-midi (14 h – 18 h)");
+    const desc = [
+      `Chantier : ${ch.nom}`,
+      `Client : ${client || "non renseigné"}`,
+      entreprise ? `Entreprise : ${entreprise}` : null,
+      responsable ? `Responsable : ${responsable}` : null,
+      `Tâche : ${g.tache.nom}`,
+      `Créneau : ${plage}`,
+      `Effectif : ${g.tache.effectif} personne${g.tache.effectif > 1 ? "s" : ""}`,
+      `Matériel : ${g.tache.materiel || "aucun matériel particulier"}`,
+      `Durée totale de la tâche : ${nombreFr(g.tache.demi / 2)} j`
+    ].filter(Boolean).join("\n");
+    lignes.push(
+      "BEGIN:VEVENT",
+      `UID:${ch.id}-${g.tache.id}-${cle(g.date)}-${stamp}-${n}@chantier-planner`,
+      `DTSTAMP:${stamp}`,
+      `DTSTART;TZID=Europe/Paris:${dateICS(g.date, hDebut)}`,
+      `DTEND;TZID=Europe/Paris:${dateICS(g.date, hFin)}`,
+      "SUMMARY:" + echapperICS(`${g.tache.nom} – ${ch.nom}${client ? " (" + client + ")" : ""}`),
+      "DESCRIPTION:" + echapperICS(desc),
+      adresse ? "LOCATION:" + echapperICS(adresse) : null,
+      "CATEGORIES:" + echapperICS("Chantier"),
+      "STATUS:CONFIRMED",
+      "TRANSP:OPAQUE",
+      "END:VEVENT"
+    );
+  }
+  lignes.push("END:VCALENDAR");
+  return lignes.filter((l) => l !== null).map(plierLigne).join("\r\n") + "\r\n";
+}
+
+function exporterICS() {
+  if (!etat.planning) return;
+  const contenu = genererICS(etat.planning);
+  const blob = new Blob([contenu], { type: "text/calendar;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  const nomFichier = `planning-${etat.chantier.id}-${cle(etat.planning.creneaux[0].date)}.ics`;
+  a.href = url;
+  a.download = nomFichier;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
+}
+
+/* =========================================================
+   Divers
+   ========================================================= */
+function echapper(s) {
+  return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+
+function majHorsLigne() {
+  $("hors-ligne").style.display = navigator.onLine ? "none" : "block";
+}
+
+/* =========================================================
+   Démarrage
+   ========================================================= */
+document.addEventListener("DOMContentLoaded", () => {
+  $("date-debut").value = cle(new Date());
+  afficherIndispos();
+  afficherHypotheses(null);
+
+  $("choix-chantier").addEventListener("change", (e) => choisirChantier(+e.target.value));
+  $("liste-taches").addEventListener("input", surSaisieTache);
+  $("liste-taches").addEventListener("change", surSaisieTache);
+  $("btn-reinitialiser").addEventListener("click", () => choisirChantier(+$("choix-chantier").value || 0));
+  $("btn-calculer").addEventListener("click", lancerCalcul);
+  $("btn-ics").addEventListener("click", exporterICS);
+  $("btn-imprimer").addEventListener("click", () => window.print());
+  $("effectif-dispo").addEventListener("input", () => afficherHypotheses(etat.planning));
+
+  $("btn-ajout-indispo").addEventListener("click", () => {
+    const v = $("date-indispo").value;
+    if (v && !etat.indispos.includes(v)) etat.indispos.push(v);
+    $("date-indispo").value = "";
+    afficherIndispos();
+  });
+  $("liste-indispo").addEventListener("click", (e) => {
+    const k = e.target.dataset.suppr;
+    if (!k) return;
+    etat.indispos = etat.indispos.filter((x) => x !== k);
+    afficherIndispos();
+  });
+
+  window.addEventListener("online", majHorsLigne);
+  window.addEventListener("offline", majHorsLigne);
+  majHorsLigne();
+
+  chargerDonnees();
+});
+
+/* Service worker : rend l'application installable et utilisable hors ligne */
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("sw.js").catch((e) => console.warn("Service worker non enregistré :", e));
+  });
+}
+</script>
+</body>
+</html>
