@@ -18,7 +18,9 @@
           "duree_jours": 0.5,
           "effectif": 2,
           "materiel": "Rubalise, piquets, panneaux",
-          "apres": ["reperage"]
+          "apres": [
+            "reperage"
+          ]
         },
         {
           "id": "preparation",
@@ -26,17 +28,28 @@
           "duree_jours": 0.5,
           "effectif": 1,
           "materiel": "EPI, outils de coupe",
-          "apres": ["reperage"]
+          "apres": [
+            "reperage"
+          ]
         },
         {
           "id": "elagage",
           "nom": "Élagage des oliviers",
           "effectif": 2,
           "materiel": "Sécateurs, scie, perche",
-          "apres": ["balisage", "preparation"],
+          "apres": [
+            "balisage",
+            "preparation"
+          ],
           "sous_taches": [
-            { "nom": "Suppression du bois mort et des gourmands", "duree_jours": 1 },
-            { "nom": "Éclaircie et taille de forme", "duree_jours": 1.5 }
+            {
+              "nom": "Suppression du bois mort et des gourmands",
+              "duree_jours": 1
+            },
+            {
+              "nom": "Éclaircie et taille de forme",
+              "duree_jours": 1.5
+            }
           ],
           "commentaire": "Exemple à discuter : 2 à 3 jours selon la taille des arbres"
         },
@@ -46,7 +59,9 @@
           "duree_jours": 1,
           "effectif": 2,
           "materiel": "",
-          "apres": ["elagage"]
+          "apres": [
+            "elagage"
+          ]
         },
         {
           "id": "broyage",
@@ -54,7 +69,9 @@
           "duree_jours": 1,
           "effectif": 2,
           "materiel": "Broyeur ou remorque",
-          "apres": ["ramassage"]
+          "apres": [
+            "ramassage"
+          ]
         },
         {
           "id": "nettoyage",
@@ -62,7 +79,9 @@
           "duree_jours": 0.5,
           "effectif": 2,
           "materiel": "",
-          "apres": ["broyage"]
+          "apres": [
+            "broyage"
+          ]
         },
         {
           "id": "controle",
@@ -70,7 +89,84 @@
           "duree_jours": 0.5,
           "effectif": 1,
           "materiel": "",
-          "apres": ["nettoyage"]
+          "apres": [
+            "nettoyage"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "taille-haies",
+      "nom": "Taille d'entretien de haies (env. 100 m)",
+      "taches": [
+        {
+          "id": "preparation",
+          "nom": "Préparation du matériel et des EPI",
+          "duree_jours": 0.5,
+          "effectif": 1,
+          "materiel": "Taille-haies, EPI, bâches",
+          "apres": []
+        },
+        {
+          "id": "balisage",
+          "nom": "Balisage et protection des abords",
+          "duree_jours": 0.5,
+          "effectif": 1,
+          "materiel": "Rubalise, panneaux, bâches de protection",
+          "apres": [
+            "preparation"
+          ],
+          "commentaire": "Indispensable si la haie longe une voie ou un passage"
+        },
+        {
+          "id": "taille",
+          "nom": "Taille de la haie",
+          "effectif": 2,
+          "materiel": "Taille-haies thermiques ou à batterie, escabeau ou PIRL",
+          "apres": [
+            "balisage"
+          ],
+          "sous_taches": [
+            {
+              "nom": "Taille des faces",
+              "duree_jours": 1
+            },
+            {
+              "nom": "Taille du dessus",
+              "duree_jours": 0.5
+            }
+          ],
+          "commentaire": "Estimation à vérifier : dépend de la hauteur et de l'épaisseur de la haie"
+        },
+        {
+          "id": "ramassage",
+          "nom": "Ramassage des déchets de taille",
+          "duree_jours": 0.5,
+          "effectif": 2,
+          "materiel": "Bâches, râteaux, fourches",
+          "apres": [
+            "taille"
+          ]
+        },
+        {
+          "id": "evacuation",
+          "nom": "Broyage ou évacuation des déchets verts",
+          "duree_jours": 0.5,
+          "effectif": 2,
+          "materiel": "Broyeur ou remorque",
+          "apres": [
+            "ramassage"
+          ]
+        },
+        {
+          "id": "controle",
+          "nom": "Nettoyage et contrôle final",
+          "duree_jours": 0.5,
+          "effectif": 1,
+          "materiel": "Souffleur, balai",
+          "apres": [
+            "evacuation"
+          ]
         }
       ]
     },
@@ -91,8 +187,10 @@
           "nom": "Préparation du matériel, des plants et des EPI",
           "duree_jours": 0.5,
           "effectif": 1,
-          "materiel": "EPI, bêches, plants en jauge",
-          "apres": ["reperage"]
+          "materiel": "EPI, bêches, plants mis en jauge",
+          "apres": [
+            "reperage"
+          ]
         },
         {
           "id": "piquetage",
@@ -100,17 +198,28 @@
           "duree_jours": 0.5,
           "effectif": 2,
           "materiel": "Cordeau, piquets, masse",
-          "apres": ["reperage"]
+          "apres": [
+            "reperage"
+          ]
         },
         {
           "id": "sol",
           "nom": "Préparation du sol",
           "effectif": 2,
           "materiel": "Débroussailleuse, motoculteur ou mini-pelle",
-          "apres": ["piquetage", "preparation"],
+          "apres": [
+            "piquetage",
+            "preparation"
+          ],
           "sous_taches": [
-            { "nom": "Débroussaillage et désherbage de la bande", "duree_jours": 0.5 },
-            { "nom": "Décompactage et ameublissement du sol", "duree_jours": 1 }
+            {
+              "nom": "Débroussaillage et désherbage de la bande",
+              "duree_jours": 0.5
+            },
+            {
+              "nom": "Décompactage et ameublissement du sol",
+              "duree_jours": 1
+            }
           ],
           "commentaire": "Estimation à vérifier : dépend de la nature et de la compacité du sol"
         },
@@ -120,15 +229,32 @@
           "duree_jours": 1,
           "effectif": 2,
           "materiel": "Toile de paillage, agrafes, broyat",
-          "apres": ["sol"]
+          "apres": [
+            "sol"
+          ]
         },
         {
           "id": "plantation",
           "nom": "Plantation des végétaux",
-          "duree_jours": 1.5,
           "effectif": 2,
           "materiel": "Plants, tuteurs, protections anti-gibier, bêches",
-          "apres": ["paillage"],
+          "apres": [
+            "paillage"
+          ],
+          "sous_taches": [
+            {
+              "nom": "Habillage et pralinage des racines",
+              "duree_jours": 0.5
+            },
+            {
+              "nom": "Mise en place des plants",
+              "duree_jours": 1
+            },
+            {
+              "nom": "Tuteurage et pose des protections",
+              "duree_jours": 0.5
+            }
+          ],
           "commentaire": "Estimation à vérifier : environ 2 plants par mètre"
         },
         {
@@ -137,7 +263,9 @@
           "duree_jours": 0.5,
           "effectif": 1,
           "materiel": "Tonne à eau ou tuyau",
-          "apres": ["plantation"]
+          "apres": [
+            "plantation"
+          ]
         },
         {
           "id": "nettoyage",
@@ -145,7 +273,9 @@
           "duree_jours": 0.5,
           "effectif": 2,
           "materiel": "Remorque, balais",
-          "apres": ["plantation"]
+          "apres": [
+            "plantation"
+          ]
         },
         {
           "id": "controle",
@@ -153,7 +283,10 @@
           "duree_jours": 0.5,
           "effectif": 1,
           "materiel": "",
-          "apres": ["arrosage", "nettoyage"]
+          "apres": [
+            "arrosage",
+            "nettoyage"
+          ]
         }
       ]
     },
@@ -175,7 +308,20 @@
           "duree_jours": 0.5,
           "effectif": 2,
           "materiel": "Râteaux, brouette",
-          "apres": ["reperage"]
+          "apres": [
+            "reperage"
+          ]
+        },
+        {
+          "id": "amendement",
+          "nom": "Apport d'amendement et de terre végétale",
+          "duree_jours": 0.5,
+          "effectif": 2,
+          "materiel": "Terreau, compost, brouettes",
+          "apres": [
+            "desherbage"
+          ],
+          "commentaire": "Estimation à vérifier : selon l'analyse du sol"
         },
         {
           "id": "travail-sol",
@@ -183,7 +329,9 @@
           "duree_jours": 1,
           "effectif": 2,
           "materiel": "Motoculteur",
-          "apres": ["desherbage"]
+          "apres": [
+            "amendement"
+          ]
         },
         {
           "id": "nivellement",
@@ -191,7 +339,9 @@
           "duree_jours": 0.5,
           "effectif": 2,
           "materiel": "Râteaux, rouleau, règle",
-          "apres": ["travail-sol"]
+          "apres": [
+            "travail-sol"
+          ]
         },
         {
           "id": "semis",
@@ -199,7 +349,9 @@
           "duree_jours": 0.5,
           "effectif": 2,
           "materiel": "Semences, semoir, rouleau",
-          "apres": ["nivellement"]
+          "apres": [
+            "nivellement"
+          ]
         },
         {
           "id": "arrosage",
@@ -207,7 +359,9 @@
           "duree_jours": 0.5,
           "effectif": 1,
           "materiel": "Arroseur, tuyau",
-          "apres": ["semis"]
+          "apres": [
+            "semis"
+          ]
         },
         {
           "id": "controle",
@@ -215,7 +369,716 @@
           "duree_jours": 0.5,
           "effectif": 1,
           "materiel": "",
-          "apres": ["arrosage"]
+          "apres": [
+            "arrosage"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "gazon-rouleaux",
+      "nom": "Pose de gazon en rouleaux (env. 200 m²)",
+      "taches": [
+        {
+          "id": "reperage",
+          "nom": "Repérage et inspection du terrain",
+          "duree_jours": 0.5,
+          "effectif": 1,
+          "materiel": "",
+          "apres": []
+        },
+        {
+          "id": "decapage",
+          "nom": "Retrait de l'ancien gazon et désherbage",
+          "duree_jours": 0.5,
+          "effectif": 2,
+          "materiel": "Décapeuse à gazon, brouettes",
+          "apres": [
+            "reperage"
+          ]
+        },
+        {
+          "id": "travail-sol",
+          "nom": "Travail du sol et apport de terre végétale",
+          "duree_jours": 0.5,
+          "effectif": 2,
+          "materiel": "Motoculteur, terre végétale",
+          "apres": [
+            "decapage"
+          ]
+        },
+        {
+          "id": "nivellement",
+          "nom": "Nivellement et affinage",
+          "duree_jours": 0.5,
+          "effectif": 2,
+          "materiel": "Râteaux, rouleau, règle",
+          "apres": [
+            "travail-sol"
+          ]
+        },
+        {
+          "id": "pose",
+          "nom": "Pose des rouleaux",
+          "duree_jours": 1,
+          "effectif": 2,
+          "materiel": "Rouleaux de gazon, cutter, planches",
+          "apres": [
+            "nivellement"
+          ],
+          "commentaire": "Les rouleaux doivent être posés dans les 24 h suivant la livraison"
+        },
+        {
+          "id": "roulage",
+          "nom": "Roulage et arrosage abondant",
+          "duree_jours": 0.5,
+          "effectif": 1,
+          "materiel": "Rouleau, arroseur",
+          "apres": [
+            "pose"
+          ]
+        },
+        {
+          "id": "controle",
+          "nom": "Nettoyage, contrôle et conseils d'arrosage au client",
+          "duree_jours": 0.5,
+          "effectif": 1,
+          "materiel": "",
+          "apres": [
+            "roulage"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "massif-arbustif",
+      "nom": "Création d'un massif arbustif et de vivaces (env. 30 m²)",
+      "taches": [
+        {
+          "id": "reperage",
+          "nom": "Repérage et choix de l'implantation",
+          "duree_jours": 0.5,
+          "effectif": 1,
+          "materiel": "Plan de plantation",
+          "apres": []
+        },
+        {
+          "id": "trace",
+          "nom": "Traçage du massif",
+          "duree_jours": 0.5,
+          "effectif": 1,
+          "materiel": "Bombe de traçage, cordeau",
+          "apres": [
+            "reperage"
+          ]
+        },
+        {
+          "id": "decaissement",
+          "nom": "Désherbage et décaissement",
+          "duree_jours": 0.5,
+          "effectif": 2,
+          "materiel": "Bêches, pioches, brouettes",
+          "apres": [
+            "trace"
+          ]
+        },
+        {
+          "id": "sol",
+          "nom": "Amendement et travail du sol",
+          "duree_jours": 0.5,
+          "effectif": 2,
+          "materiel": "Compost, terreau, motoculteur",
+          "apres": [
+            "decaissement"
+          ]
+        },
+        {
+          "id": "bordure",
+          "nom": "Pose de la bordure",
+          "duree_jours": 0.5,
+          "effectif": 2,
+          "materiel": "Bordure acier ou bois, maillet",
+          "apres": [
+            "sol"
+          ]
+        },
+        {
+          "id": "plantation",
+          "nom": "Plantation",
+          "effectif": 2,
+          "materiel": "Arbustes, vivaces, bêches, plantoirs",
+          "apres": [
+            "bordure"
+          ],
+          "sous_taches": [
+            {
+              "nom": "Plantation des arbustes",
+              "duree_jours": 0.5
+            },
+            {
+              "nom": "Plantation des vivaces et couvre-sols",
+              "duree_jours": 0.5
+            }
+          ],
+          "commentaire": "Estimation à vérifier"
+        },
+        {
+          "id": "paillage",
+          "nom": "Paillage",
+          "duree_jours": 0.5,
+          "effectif": 2,
+          "materiel": "Paillis minéral ou organique",
+          "apres": [
+            "plantation"
+          ]
+        },
+        {
+          "id": "arrosage",
+          "nom": "Arrosage de plantation",
+          "duree_jours": 0.5,
+          "effectif": 1,
+          "materiel": "Tuyau, arrosoirs",
+          "apres": [
+            "paillage"
+          ]
+        },
+        {
+          "id": "controle",
+          "nom": "Nettoyage et contrôle final",
+          "duree_jours": 0.5,
+          "effectif": 1,
+          "materiel": "",
+          "apres": [
+            "arrosage"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "plantation-arbres",
+      "nom": "Plantation d'arbres tiges (5 arbres)",
+      "taches": [
+        {
+          "id": "reperage",
+          "nom": "Repérage et vérification des réseaux enterrés",
+          "duree_jours": 0.5,
+          "effectif": 1,
+          "materiel": "Plans des réseaux, détecteur",
+          "apres": [],
+          "commentaire": "Déclarations DT-DICT à faire avant les travaux si des réseaux sont présents"
+        },
+        {
+          "id": "implantation",
+          "nom": "Implantation des arbres",
+          "duree_jours": 0.5,
+          "effectif": 1,
+          "materiel": "Décamètre, piquets",
+          "apres": [
+            "reperage"
+          ]
+        },
+        {
+          "id": "fosses",
+          "nom": "Creusement des fosses de plantation",
+          "duree_jours": 1,
+          "effectif": 2,
+          "materiel": "Mini-pelle ou tarière",
+          "apres": [
+            "implantation"
+          ]
+        },
+        {
+          "id": "preparation-fosses",
+          "nom": "Drainage et amendement des fosses",
+          "duree_jours": 0.5,
+          "effectif": 2,
+          "materiel": "Graviers, compost, terre végétale",
+          "apres": [
+            "fosses"
+          ]
+        },
+        {
+          "id": "plantation",
+          "nom": "Plantation et tuteurage",
+          "duree_jours": 1,
+          "effectif": 2,
+          "materiel": "Arbres, tuteurs tripodes, colliers",
+          "apres": [
+            "preparation-fosses"
+          ],
+          "commentaire": "Estimation à vérifier : selon la force des sujets"
+        },
+        {
+          "id": "cuvette",
+          "nom": "Cuvette d'arrosage et premier arrosage",
+          "duree_jours": 0.5,
+          "effectif": 1,
+          "materiel": "Tonne à eau",
+          "apres": [
+            "plantation"
+          ]
+        },
+        {
+          "id": "paillage",
+          "nom": "Paillage et protections des troncs",
+          "duree_jours": 0.5,
+          "effectif": 1,
+          "materiel": "Broyat, protections",
+          "apres": [
+            "plantation"
+          ]
+        },
+        {
+          "id": "controle",
+          "nom": "Nettoyage et contrôle final",
+          "duree_jours": 0.5,
+          "effectif": 1,
+          "materiel": "",
+          "apres": [
+            "cuvette",
+            "paillage"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "abattage-demontage",
+      "nom": "Abattage d'un arbre par démontage",
+      "taches": [
+        {
+          "id": "reperage",
+          "nom": "Repérage et analyse des risques",
+          "duree_jours": 0.5,
+          "effectif": 1,
+          "materiel": "",
+          "apres": [],
+          "commentaire": "Vérifier la présence de lignes électriques, bâtiments, voirie"
+        },
+        {
+          "id": "balisage",
+          "nom": "Balisage et sécurisation de la zone",
+          "duree_jours": 0.5,
+          "effectif": 2,
+          "materiel": "Rubalise, panneaux, barrières",
+          "apres": [
+            "reperage"
+          ]
+        },
+        {
+          "id": "preparation",
+          "nom": "Préparation du matériel et des EPI",
+          "duree_jours": 0.5,
+          "effectif": 1,
+          "materiel": "Tronçonneuses, cordes, harnais, EPI",
+          "apres": [
+            "reperage"
+          ]
+        },
+        {
+          "id": "demontage",
+          "nom": "Démontage de l'arbre (rétention des branches)",
+          "duree_jours": 1,
+          "effectif": 3,
+          "materiel": "Cordes, poulies, frein de rétention, tronçonneuse d'élagage",
+          "apres": [
+            "balisage",
+            "preparation"
+          ],
+          "commentaire": "1 grimpeur-élagueur et 2 personnes au sol. Estimation à vérifier"
+        },
+        {
+          "id": "abattage",
+          "nom": "Abattage et tronçonnage du fût",
+          "duree_jours": 0.5,
+          "effectif": 2,
+          "materiel": "Tronçonneuse, coins",
+          "apres": [
+            "demontage"
+          ]
+        },
+        {
+          "id": "dessouchage",
+          "nom": "Rognage de la souche",
+          "duree_jours": 0.5,
+          "effectif": 2,
+          "materiel": "Rogneuse de souche",
+          "apres": [
+            "abattage"
+          ]
+        },
+        {
+          "id": "evacuation",
+          "nom": "Broyage et évacuation du bois",
+          "duree_jours": 1,
+          "effectif": 2,
+          "materiel": "Broyeur, remorque",
+          "apres": [
+            "abattage"
+          ]
+        },
+        {
+          "id": "nettoyage",
+          "nom": "Nettoyage et remise en état",
+          "duree_jours": 0.5,
+          "effectif": 2,
+          "materiel": "Souffleur, râteaux",
+          "apres": [
+            "dessouchage",
+            "evacuation"
+          ]
+        },
+        {
+          "id": "controle",
+          "nom": "Contrôle final",
+          "duree_jours": 0.5,
+          "effectif": 1,
+          "materiel": "",
+          "apres": [
+            "nettoyage"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "debroussaillage",
+      "nom": "Débroussaillage d'un terrain en friche (env. 2000 m²)",
+      "taches": [
+        {
+          "id": "reperage",
+          "nom": "Repérage du terrain et des obstacles",
+          "duree_jours": 0.5,
+          "effectif": 1,
+          "materiel": "",
+          "apres": []
+        },
+        {
+          "id": "balisage",
+          "nom": "Balisage de la zone",
+          "duree_jours": 0.5,
+          "effectif": 1,
+          "materiel": "Rubalise, panneaux",
+          "apres": [
+            "reperage"
+          ]
+        },
+        {
+          "id": "preparation",
+          "nom": "Préparation du matériel et des EPI",
+          "duree_jours": 0.5,
+          "effectif": 1,
+          "materiel": "Débroussailleuses, EPI, carburant",
+          "apres": [
+            "reperage"
+          ]
+        },
+        {
+          "id": "debroussaillage",
+          "nom": "Débroussaillage",
+          "duree_jours": 2,
+          "effectif": 2,
+          "materiel": "Débroussailleuses, gyrobroyeur",
+          "apres": [
+            "balisage",
+            "preparation"
+          ],
+          "commentaire": "Estimation à vérifier : selon la densité de la végétation"
+        },
+        {
+          "id": "ramassage",
+          "nom": "Ramassage des rémanents",
+          "duree_jours": 1,
+          "effectif": 2,
+          "materiel": "Fourches, râteaux",
+          "apres": [
+            "debroussaillage"
+          ]
+        },
+        {
+          "id": "evacuation",
+          "nom": "Évacuation ou broyage des déchets verts",
+          "duree_jours": 0.5,
+          "effectif": 2,
+          "materiel": "Remorque ou broyeur",
+          "apres": [
+            "ramassage"
+          ]
+        },
+        {
+          "id": "controle",
+          "nom": "Contrôle final",
+          "duree_jours": 0.5,
+          "effectif": 1,
+          "materiel": "",
+          "apres": [
+            "evacuation"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "arrosage-automatique",
+      "nom": "Pose d'un arrosage automatique (jardin env. 400 m²)",
+      "taches": [
+        {
+          "id": "reperage",
+          "nom": "Relevé du terrain et plan d'arrosage",
+          "duree_jours": 0.5,
+          "effectif": 1,
+          "materiel": "Décamètre, plan",
+          "apres": [],
+          "commentaire": "Vérifier la pression et le débit disponibles"
+        },
+        {
+          "id": "implantation",
+          "nom": "Implantation des réseaux et des arroseurs",
+          "duree_jours": 0.5,
+          "effectif": 2,
+          "materiel": "Piquets, bombe de traçage",
+          "apres": [
+            "reperage"
+          ]
+        },
+        {
+          "id": "tranchees",
+          "nom": "Ouverture des tranchées",
+          "duree_jours": 1,
+          "effectif": 2,
+          "materiel": "Trancheuse, pelles",
+          "apres": [
+            "implantation"
+          ]
+        },
+        {
+          "id": "canalisations",
+          "nom": "Pose des canalisations et raccords",
+          "duree_jours": 1,
+          "effectif": 2,
+          "materiel": "Tuyau PE, raccords, regards",
+          "apres": [
+            "tranchees"
+          ]
+        },
+        {
+          "id": "arroseurs",
+          "nom": "Pose des arroseurs et du goutte-à-goutte",
+          "duree_jours": 0.5,
+          "effectif": 2,
+          "materiel": "Turbines, tuyères, goutte-à-goutte",
+          "apres": [
+            "canalisations"
+          ]
+        },
+        {
+          "id": "programmateur",
+          "nom": "Pose des électrovannes et du programmateur",
+          "duree_jours": 0.5,
+          "effectif": 1,
+          "materiel": "Électrovannes, programmateur, câble",
+          "apres": [
+            "canalisations"
+          ]
+        },
+        {
+          "id": "essais",
+          "nom": "Essais, réglages et équilibrage",
+          "duree_jours": 0.5,
+          "effectif": 1,
+          "materiel": "",
+          "apres": [
+            "arroseurs",
+            "programmateur"
+          ]
+        },
+        {
+          "id": "rebouchage",
+          "nom": "Rebouchage des tranchées",
+          "duree_jours": 0.5,
+          "effectif": 2,
+          "materiel": "Pelles, râteaux, rouleau",
+          "apres": [
+            "essais"
+          ]
+        },
+        {
+          "id": "controle",
+          "nom": "Nettoyage, contrôle et explication au client",
+          "duree_jours": 0.5,
+          "effectif": 1,
+          "materiel": "",
+          "apres": [
+            "rebouchage"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cloture-rigide",
+      "nom": "Pose d'une clôture en panneaux rigides (env. 30 m)",
+      "taches": [
+        {
+          "id": "reperage",
+          "nom": "Repérage, limites de propriété et réseaux",
+          "duree_jours": 0.5,
+          "effectif": 1,
+          "materiel": "Plan de bornage",
+          "apres": []
+        },
+        {
+          "id": "implantation",
+          "nom": "Implantation des poteaux",
+          "duree_jours": 0.5,
+          "effectif": 2,
+          "materiel": "Cordeau, piquets, décamètre",
+          "apres": [
+            "reperage"
+          ]
+        },
+        {
+          "id": "trous",
+          "nom": "Creusement des trous de poteaux",
+          "duree_jours": 0.5,
+          "effectif": 2,
+          "materiel": "Tarière thermique",
+          "apres": [
+            "implantation"
+          ]
+        },
+        {
+          "id": "scellement",
+          "nom": "Scellement des poteaux",
+          "duree_jours": 0.5,
+          "effectif": 2,
+          "materiel": "Béton, niveau, bétonnière",
+          "apres": [
+            "trous"
+          ],
+          "commentaire": "Laisser sécher le béton au moins 24 à 48 h avant de fixer les panneaux"
+        },
+        {
+          "id": "panneaux",
+          "nom": "Pose des panneaux",
+          "duree_jours": 1,
+          "effectif": 2,
+          "materiel": "Panneaux, fixations, visseuse",
+          "apres": [
+            "scellement"
+          ]
+        },
+        {
+          "id": "portillon",
+          "nom": "Pose du portillon",
+          "duree_jours": 0.5,
+          "effectif": 2,
+          "materiel": "Portillon, serrure",
+          "apres": [
+            "scellement"
+          ]
+        },
+        {
+          "id": "controle",
+          "nom": "Nettoyage et contrôle final",
+          "duree_jours": 0.5,
+          "effectif": 1,
+          "materiel": "",
+          "apres": [
+            "panneaux",
+            "portillon"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "allee-gravier",
+      "nom": "Création d'une allée en gravier stabilisé (env. 20 m)",
+      "taches": [
+        {
+          "id": "reperage",
+          "nom": "Repérage et vérification des réseaux",
+          "duree_jours": 0.5,
+          "effectif": 1,
+          "materiel": "",
+          "apres": []
+        },
+        {
+          "id": "implantation",
+          "nom": "Implantation et piquetage de l'allée",
+          "duree_jours": 0.5,
+          "effectif": 2,
+          "materiel": "Cordeau, piquets, niveau laser",
+          "apres": [
+            "reperage"
+          ]
+        },
+        {
+          "id": "decaissement",
+          "nom": "Décaissement",
+          "duree_jours": 1,
+          "effectif": 2,
+          "materiel": "Mini-pelle, brouettes",
+          "apres": [
+            "implantation"
+          ],
+          "commentaire": "Estimation à vérifier : sur environ 20 cm de profondeur"
+        },
+        {
+          "id": "evacuation",
+          "nom": "Évacuation des terres",
+          "duree_jours": 0.5,
+          "effectif": 2,
+          "materiel": "Camion benne ou remorque",
+          "apres": [
+            "decaissement"
+          ]
+        },
+        {
+          "id": "bordures",
+          "nom": "Pose des bordures",
+          "effectif": 2,
+          "materiel": "Bordures, béton, maillet",
+          "apres": [
+            "decaissement"
+          ],
+          "sous_taches": [
+            {
+              "nom": "Mise en place et réglage des bordures",
+              "duree_jours": 0.5
+            },
+            {
+              "nom": "Scellement des bordures",
+              "duree_jours": 0.5
+            }
+          ]
+        },
+        {
+          "id": "fondation",
+          "nom": "Géotextile et couche de fondation compactée",
+          "duree_jours": 0.5,
+          "effectif": 2,
+          "materiel": "Géotextile, grave, plaque vibrante",
+          "apres": [
+            "bordures",
+            "evacuation"
+          ]
+        },
+        {
+          "id": "finition",
+          "nom": "Couche de gravier stabilisé et compactage",
+          "duree_jours": 0.5,
+          "effectif": 2,
+          "materiel": "Stabilisé, nids d'abeille, plaque vibrante",
+          "apres": [
+            "fondation"
+          ]
+        },
+        {
+          "id": "controle",
+          "nom": "Nettoyage et contrôle final",
+          "duree_jours": 0.5,
+          "effectif": 1,
+          "materiel": "",
+          "apres": [
+            "finition"
+          ]
         }
       ]
     }
