@@ -52,6 +52,14 @@
   a { color: var(--vert-fonce); }
 
   /* Fiche du chantier */
+  .prestation { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 10px 12px; margin-bottom: 8px; border: 2px solid var(--vert); border-radius: 8px; background: #fbfdfb; }
+  .prestation .num { font-weight: 700; color: var(--vert-fonce); min-width: 1.2em; }
+  .prestation select { flex: 1 1 260px; width: auto; font-weight: 600; }
+  .prestation .qte { display: inline-flex; align-items: center; gap: 6px; }
+  .prestation .qte input { width: 110px; font-weight: 700; text-align: right; }
+  .prestation small { flex-basis: 100%; color: var(--gris); }
+  .groupe-taches { margin: 12px 0 2px; padding: 6px 10px; background: var(--vert-clair); border-radius: 6px; font-weight: 700; color: var(--vert-fonce); font-size: .92rem; }
+  #devis-imprimable tr.groupe td { background: #eef3ec; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   .quantite { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; margin-top: 12px; padding: 10px 12px; border: 2px solid var(--vert); border-radius: 8px; background: #fbfdfb; }
   .quantite label { margin: 0; font-size: .95rem; font-weight: 600; color: var(--vert-fonce); }
   .quantite input { width: 120px; font-size: 1.05rem; font-weight: 700; text-align: right; }
@@ -218,9 +226,10 @@
 <!-- =============== PLANIFIER =============== -->
 <div id="vue-planifier">
   <section class="carte" id="section-chantier">
-    <h2>1. Chantier</h2>
-    <select id="choix-chantier" disabled aria-label="Chantier à planifier"><option>Chargement de chantiers.json…</option></select>
-    <div id="zone-quantite"></div>
+    <h2>1. Prestations du chantier</h2>
+    <p class="discret" style="margin-top:0">Une ou plusieurs prestations (taille de haie, débroussaillage, désherbage…) avec leur quantité : elles sont regroupées dans un seul planning et un seul devis.</p>
+    <div id="liste-prestations"><p class="vide">Chargement de chantiers.json…</p></div>
+    <div class="actions" style="margin-top:10px"><button type="button" class="secondaire" id="btn-ajout-prestation" disabled>+ Ajouter une prestation</button></div>
     <div id="fiche-chantier"></div>
   </section>
 
@@ -387,7 +396,9 @@ const etat = {
   donnees: null,        // bibliothèque utilisée (publiée ou modifiée localement)
   origine: null,        // version publiée de chantiers.json
   sourceLocale: false,
-  chantier: null,       // copie modifiable du chantier choisi
+  prestations: [],      // prestations composant le chantier
+  commun: null,         // tâches communes (chantier composé)
+  chantier: null,       // chantier utilisé par le planning (une prestation ou la composition)
   indispos: [],
   planning: null
 };
@@ -658,94 +669,216 @@ function validerBoucles(donnees) {
 
 
 /* =========================================================
-   Chantier et tâches
+   Prestations et chantier composé
+   Un chantier = une ou plusieurs prestations de la bibliothèque
+   (taille de haie + débroussaillage + désherbage…), chacune avec sa quantité.
    ========================================================= */
-function remplirListeChantiers(idAGarder) {
-  const sel = $("choix-chantier");
-  sel.innerHTML = etat.donnees.chantiers
-    .map((c, i) => `<option value="${i}">${echapper(c.nom || c.id)}</option>`).join("");
-  sel.disabled = false;
-  let index = 0;
-  if (idAGarder) {
-    const i = etat.donnees.chantiers.findIndex((c) => c.id === idAGarder);
-    if (i >= 0) index = i;
-  }
-  sel.value = String(index);
-  choisirChantier(index);
+function multi() { return etat.prestations.length > 1; }
+function prestationParUid(uid) { return etat.prestations.find((P) => P.uid === uid); }
+function uidLibre(id) {
+  let u = id, n = 2;
+  while (etat.prestations.some((P) => P.uid === u)) u = `${id}-${n++}`;
+  return u;
 }
 
-function choisirChantier(index) {
-  const source = etat.donnees.chantiers[index];
-  etat.chantier = {
-    id: source.id,
-    nom: source.nom,
+function creerPrestation(source, uid, qte) {
+  const P = {
+    uid, id: source.id, nom: source.nom,
     quantite: source.quantite || null,
     prix_marche: source.prix_marche || null,
     prix_forfait: source.prix_forfait || null,
+    fournitures: Array.isArray(source.fournitures) ? cloner(source.fournitures) : [],
     qteRef: source.quantite && source.quantite.valeur ? Number(source.quantite.valeur) : null,
     qte: null,
-    fournitures: Array.isArray(source.fournitures) ? cloner(source.fournitures) : [],
-    taches: source.taches.map((t) => ({
-      id: t.id,
-      nom: t.nom,
-      materiel: t.materiel || "",
-      commentaire: t.commentaire || "",
-      source: t.source || null,
-      fixe: !!t.fixe,
-      base: Array.isArray(t.sous_taches) && t.sous_taches.length ? null : Number(t.duree_jours),
-      apres: Array.isArray(t.apres) ? t.apres.slice() : [],
-      effectif: Number(t.effectif) || 1,
-      incluse: true,
-      sous_taches: Array.isArray(t.sous_taches) && t.sous_taches.length
-        ? t.sous_taches.map((s) => ({ nom: s.nom, duree_jours: Number(s.duree_jours), base: Number(s.duree_jours) })) : null,
-      duree_jours: Array.isArray(t.sous_taches) && t.sous_taches.length ? null : Number(t.duree_jours)
-    }))
+    taches: source.taches.map((t) => {
+      const aSous = Array.isArray(t.sous_taches) && t.sous_taches.length;
+      return {
+        id: `${uid}/${t.id}`, idBase: t.id, prestation: uid,
+        nom: t.nom, materiel: t.materiel || "", commentaire: t.commentaire || "", source: t.source || null,
+        fixe: !!t.fixe,
+        base: aSous ? null : Number(t.duree_jours),
+        apresBase: (Array.isArray(t.apres) ? t.apres : []).map((a) => `${uid}/${a}`),
+        apres: [],
+        effectif: Number(t.effectif) || 1,
+        incluse: true,
+        sous_taches: aSous ? t.sous_taches.map((s) => ({ nom: s.nom, duree_jours: Number(s.duree_jours), base: Number(s.duree_jours) })) : null,
+        duree_jours: aSous ? null : Number(t.duree_jours)
+      };
+    })
   };
-  const c = etat.chantier;
-  if (c.qteRef) {
-    const memo = dv.quantites[c.id];
-    c.qte = memo > 0 ? memo : c.qteRef;
+  if (P.qteRef) P.qte = qte > 0 ? qte : P.qteRef;
+  appliquerQuantite(P, false);
+  return P;
+}
+
+/* Tâches communes quand plusieurs prestations sont regroupées */
+function creerCommun() {
+  const t = (id, nom, materiel) => ({
+    id: `commun/${id}`, idBase: id, prestation: null, nom, materiel,
+    commentaire: "Commune à toutes les prestations (forfait d'organisation, à valider avec ton expérience)",
+    source: null, fixe: true, base: 0.5, apresBase: [], apres: [], effectif: 1, incluse: true, sous_taches: null, duree_jours: 0.5
+  });
+  return [t("installation", "Installation du chantier, repérage et balisage", "EPI, rubalise, panneaux"),
+          t("controle", "Nettoyage général et contrôle final", "Souffleur, balais")];
+}
+
+/* Construit le chantier utilisé par le planning (etat.chantier) */
+function construireComposite() {
+  if (!multi()) {
+    const P = etat.prestations[0];
+    P.taches.forEach((t) => { t.apres = t.apresBase.slice(); });
+    etat.chantier = P;
+    return;
   }
+  if (!etat.commun) etat.commun = creerCommun();
+  const [inst, ctrl] = etat.commun;
+  const utilisees = [];
+  etat.prestations.forEach((P) => {
+    // les tâches d'organisation propres à chaque prestation sont remplacées par les tâches communes
+    const garde = P.taches.filter((t) => !t.fixe);
+    const ids = new Set(garde.map((t) => t.id));
+    garde.forEach((t) => {
+      const a = t.apresBase.filter((x) => ids.has(x));
+      t.apres = a.length ? a : [inst.id];
+    });
+    utilisees.push(...garde);
+  });
+  const dependances = new Set(utilisees.flatMap((t) => t.apres));
+  ctrl.apres = utilisees.filter((t) => !dependances.has(t.id)).map((t) => t.id);
+  etat.chantier = {
+    id: "chantier-compose",
+    nom: etat.prestations.map((P) => P.nom).join(" + "),
+    taches: [inst, ...utilisees, ctrl],
+    quantite: null, prix_marche: null, prix_forfait: null, fournitures: []
+  };
+}
+
+/* (Re)construit la composition à partir de la bibliothèque et de la dernière composition enregistrée */
+function remplirListeChantiers() {
+  const bib = etat.donnees.chantiers;
+  let compo = (dv.composition || []).filter((c) => bib.some((b) => b.id === c.id));
+  if (!compo.length) compo = [{ id: bib[0].id }];
+  etat.prestations = [];
+  etat.commun = null;
+  compo.forEach((c) => {
+    const src = bib.find((b) => b.id === c.id);
+    etat.prestations.push(creerPrestation(src, uidLibre(src.id), c.qte));
+  });
+  $("btn-ajout-prestation").disabled = false;
+  apresChangementComposition();
+}
+
+function sauverComposition() {
+  dv.composition = etat.prestations.map((P) => ({ id: P.id, qte: P.qte }));
+  sauverDevis();
+}
+
+function apresChangementComposition() {
+  construireComposite();
+  sauverComposition();
   etat.planning = null;
-  appliquerQuantite(false);
-  afficherZoneQuantite();
+  afficherPrestations();
   afficherTaches();
   afficherResultatVide();
+  if (!$("vue-devis").hidden) ouvrirDevis();
+}
+
+function optionsBib(selection) {
+  return etat.donnees.chantiers.map((c) => `<option value="${echapper(c.id)}" ${c.id === selection ? "selected" : ""}>${echapper(c.nom)}</option>`).join("");
+}
+
+function afficherPrestations() {
+  $("liste-prestations").innerHTML = etat.prestations.map((P, i) => `
+    <div class="prestation" data-uid="${echapper(P.uid)}">
+      <span class="num">${i + 1}</span>
+      <select data-p="type" aria-label="Type de prestation ${i + 1}">${optionsBib(P.id)}</select>
+      ${P.qteRef ? `<span class="qte"><input type="number" min="0.5" step="any" value="${P.qte}" data-p="qte" aria-label="Quantité pour ${echapper(P.nom)}">
+        <strong>${echapper(P.quantite.unite)}</strong></span>
+        <button type="button" class="icone" data-p="ref" title="Revenir à ${nb.format(P.qteRef)} ${echapper(P.quantite.unite)}" ${P.qte === P.qteRef ? "hidden" : ""}>↺</button>` : ""}
+      <button type="button" class="icone danger" data-p="suppr" title="Retirer cette prestation" ${etat.prestations.length < 2 ? "disabled" : ""}>✕</button>
+      ${P.quantite ? `<small>Base de calcul : ${echapper(P.quantite.description || "")}</small>` : ""}
+    </div>`).join("") +
+    (multi() ? `<p class="discret" style="margin:8px 0 0">Chantier composé : l'installation, le contrôle final et l'évacuation des déchets sont comptés une seule fois pour tout le chantier.</p>` : "");
+}
+
+function surPrestations(e) {
+  const el = e.target.closest("[data-p]");
+  if (!el) return;
+  const ligne = el.closest(".prestation");
+  const P = prestationParUid(ligne.dataset.uid);
+  const action = el.dataset.p;
+  if (action === "qte") { if (e.type === "input") changerQuantite(P, el.value); return; }
+  if (action === "type") {
+    if (e.type !== "change") return;
+    const src = etat.donnees.chantiers.find((c) => c.id === el.value);
+    const i = etat.prestations.indexOf(P);
+    delete dv.parChantier[P.uid]; delete dv.forfaits[P.uid];
+    etat.prestations.splice(i, 1);
+    const u = uidLibre(src.id);
+    delete dv.parChantier[u]; delete dv.forfaits[u];
+    etat.prestations.splice(i, 0, creerPrestation(src, u, null));
+    apresChangementComposition();
+    return;
+  }
+  if (e.type !== "click") return;
+  if (action === "suppr" && etat.prestations.length > 1) {
+    delete dv.parChantier[P.uid]; delete dv.forfaits[P.uid];
+    etat.prestations.splice(etat.prestations.indexOf(P), 1);
+    apresChangementComposition();
+  } else if (action === "ref") {
+    changerQuantite(P, P.qteRef);
+    const champ = ligne.querySelector("input[data-p=qte]");
+    if (champ) champ.value = P.qteRef;
+  }
+}
+
+function ajouterPrestation() {
+  const bib = etat.donnees.chantiers;
+  const src = bib.find((c) => !etat.prestations.some((P) => P.id === c.id)) || bib[0];
+  const u = uidLibre(src.id);
+  delete dv.parChantier[u]; delete dv.forfaits[u];
+  etat.prestations.push(creerPrestation(src, u, null));
+  apresChangementComposition();
+  const selects = $("liste-prestations").querySelectorAll("select[data-p=type]");
+  if (selects.length) selects[selects.length - 1].focus();
+}
+
+function revenirValeursBibliotheque() {
+  etat.prestations.forEach((P) => { delete dv.parChantier[P.uid]; delete dv.forfaits[P.uid]; });
+  const bib = etat.donnees.chantiers;
+  etat.prestations = etat.prestations.map((P) => creerPrestation(bib.find((b) => b.id === P.id), P.uid, null));
+  etat.commun = null;
+  apresChangementComposition();
 }
 
 /* =========================================================
-   Quantité du chantier (m², ml, nombre d'arbres…)
+   Quantité d'une prestation (m², ml, nombre d'arbres…)
    Les tâches de travail et les fournitures sont proportionnelles ;
    les tâches « fixes » (organisation) ne bougent pas.
    ========================================================= */
-function coefQuantite() {
-  const c = etat.chantier;
-  return c.qteRef && c.qte ? c.qte / c.qteRef : 1;
-}
+function coefQuantite(P) { return P.qteRef && P.qte ? P.qte / P.qteRef : 1; }
 function arrondiDemiJour(x) { return Math.max(0.5, Math.ceil(x * 2 - 1e-9) / 2); }
 
-function appliquerQuantite(regenererFournitures) {
-  const c = etat.chantier;
-  const k = coefQuantite();
-  c.taches.forEach((t) => {
+function appliquerQuantite(P, regenererFournitures) {
+  const k = coefQuantite(P);
+  P.taches.forEach((t) => {
     if (t.sous_taches) t.sous_taches.forEach((s) => { s.duree_jours = t.fixe ? s.base : arrondiDemiJour(s.base * k); });
     else t.duree_jours = t.fixe ? t.base : arrondiDemiJour(t.base * k);
   });
-  if (regenererFournitures) dv.parChantier[c.id] = genererFournitures(dv.parChantier[c.id]);
+  if (regenererFournitures) dv.parChantier[P.uid] = genererFournitures(P, dv.parChantier[P.uid]);
 }
 
-/* Fournitures recalculées pour la quantité choisie (les prix modifiés et les lignes ajoutées sont gardés) */
-function genererFournitures(precedentes) {
-  const c = etat.chantier;
-  const k = coefQuantite();
+/* Fournitures recalculées pour la quantité choisie (les prix et noms modifiés sont gardés) */
+function genererFournitures(P, precedentes) {
+  const k = coefQuantite(P);
   const prec = Array.isArray(precedentes) ? precedentes : [];
-  const entiers = ["u", "kg", "jour", "jours"];
-  const lignes = c.fournitures.map((f, i) => {
+  const entiers = ["u", "kg", "jour", "jours", "forfait"];
+  return P.fournitures.map((f, i) => {
     let quantite, calcul = f.calcul || "";
     if (f.fixe) {
       quantite = f.quantite;
     } else if (f.selon_tache) {
-      const t = tacheParId(f.selon_tache);
+      const t = P.taches.find((x) => x.idBase === f.selon_tache);
       const jours = t ? Math.max(1, Math.ceil(dureeTache(t) - 1e-9)) : f.quantite;
       quantite = jours;
       calcul = `${jours} jour${jours > 1 ? "s" : ""} = durée de la tâche « ${t ? t.nom : f.selon_tache} »`;
@@ -754,69 +887,79 @@ function genererFournitures(precedentes) {
     } else {
       const q = f.quantite * k;
       quantite = entiers.includes(String(f.unite).toLowerCase()) ? Math.ceil(q - 1e-9) : arrondi2(q);
-      calcul = `${calcul} → ajusté × ${nb.format(arrondi2(k))} pour ${nb.format(c.qte)} ${c.quantite.unite}`;
+      calcul = `${calcul} → ajusté × ${nb.format(arrondi2(k))} pour ${nb.format(P.qte)} ${P.quantite.unite}`;
     }
     const avant = prec.find((p) => p.base_index === i);
     return { ...cloner(f), quantite, calcul, base_index: i,
       prix_unitaire_ht: avant ? avant.prix_unitaire_ht : f.prix_unitaire_ht,
       nom: avant ? avant.nom : f.nom };
   });
-  return lignes.concat(prec.filter((p) => p.ajout));
 }
 
-function afficherZoneQuantite() {
-  const c = etat.chantier;
-  const z = $("zone-quantite");
-  if (!c.qteRef) { z.innerHTML = ""; return; }
-  z.innerHTML = `<div class="quantite">
-      <label for="qte-chantier">Quantité du chantier</label>
-      <input type="number" id="qte-chantier" min="0.5" step="any" value="${c.qte}">
-      <span class="unite">${echapper(c.quantite.unite)}</span>
-      <button type="button" class="secondaire petit" id="qte-ref" ${c.qte === c.qteRef ? "hidden" : ""}>↺ ${nb.format(c.qteRef)} ${echapper(c.quantite.unite)}</button>
-      <small>Base de calcul : ${echapper(c.quantite.description || "")}. Les tâches de travail et les fournitures s'adaptent ; les tâches d'organisation restent fixes.</small>
-    </div>`;
-}
-
-function changerQuantite(v) {
-  const c = etat.chantier;
+function changerQuantite(P, v) {
   v = parseFloat(String(v).replace(",", "."));
-  if (!c.qteRef || !(v > 0)) return;
-  c.qte = v;
-  dv.quantites[c.id] = v;
-  appliquerQuantite(true);
-  sauverDevis();
-  const btn = $("qte-ref"); if (btn) btn.hidden = v === c.qteRef;
-  const champ = $("qte-chantier"); if (champ && document.activeElement !== champ) champ.value = v;
+  if (!P || !P.qteRef || !(v > 0)) return;
+  P.qte = v;
+  appliquerQuantite(P, true);
+  sauverComposition();
+  const ligne = [...document.querySelectorAll(".prestation")].find((d) => d.dataset.uid === P.uid);
+  if (ligne) {
+    const b = ligne.querySelector("[data-p=ref]"); if (b) b.hidden = v === P.qteRef;
+    const champ = ligne.querySelector("input[data-p=qte]"); if (champ && document.activeElement !== champ) champ.value = v;
+  }
   afficherTaches();
-  if (etat.planning) { afficherResultatVide(); $("messages-planning").innerHTML = `<div class="avert">La quantité a changé : recalculez le planning.</div>`; }
+  if (etat.planning) { afficherResultatVide(); $("messages-planning").innerHTML = `<div class="avert">Les quantités ont changé : recalculez le planning.</div>`; }
   if (!$("vue-devis").hidden) renduDevis();
 }
 
+/* =========================================================
+   Tâches (liste fusionnée du chantier)
+   ========================================================= */
 function dureeTache(t) {
   if (t.sous_taches) return t.sous_taches.reduce((s, st) => s + (Number(st.duree_jours) || 0), 0);
   return Number(t.duree_jours) || 0;
 }
 function tacheParId(id) { return etat.chantier.taches.find((t) => t.id === id); }
 
+function ligneTacheHTML(t) {
+  const deps = t.apres.length ? "après " + t.apres.map((d) => echapper((tacheParId(d) || { nom: d }).nom)).join(", ") : "pour commencer";
+  const tid = echapper(t.id);
+  let html = `<div class="ligne-tache ${t.incluse ? "" : "exclue"}">
+    <input type="checkbox" data-champ="incluse" data-tid="${tid}" ${t.incluse ? "checked" : ""} aria-label="Réaliser ${echapper(t.nom)}">
+    <div class="nom-tache">${echapper(t.nom)}<small>${deps}${t.materiel ? " · " + echapper(t.materiel) : ""}</small>
+      ${t.commentaire ? `<small class="note">${echapper(t.commentaire)}</small>` : ""}</div>
+    ${t.sous_taches
+      ? `<input type="text" value="${nombreFr(dureeTache(t))}" disabled data-total="${tid}" aria-label="Durée totale">`
+      : `<input type="number" min="0.5" step="0.5" value="${t.duree_jours}" data-champ="duree" data-tid="${tid}" aria-label="Durée de ${echapper(t.nom)} en jours">`}
+    <input type="number" min="1" step="1" value="${t.effectif}" data-champ="effectif" data-tid="${tid}" aria-label="Personnes pour ${echapper(t.nom)}">`;
+  if (t.sous_taches) {
+    html += t.sous_taches.map((s, j) => `<div class="sous"><span>↳ ${echapper(s.nom)}</span>
+      <input type="number" min="0.5" step="0.5" value="${s.duree_jours}" data-champ="sous" data-tid="${tid}" data-j="${j}" aria-label="Durée de ${echapper(s.nom)}"><span></span></div>`).join("");
+  }
+  return html + `</div>`;
+}
+
+/* Unité affichée avec pluriel pour les mots (arbuste → arbustes), pas pour m², ml… */
+function uniteAff(P, q) {
+  const u = P.quantite ? P.quantite.unite : "";
+  return (q > 1 && /^[a-zàâéèêëîïôûüç]{3,}$/i.test(u) && !u.endsWith("s")) ? u + "s" : u;
+}
+function titrePrestation(P) {
+  return P.nom + (P.qteRef ? ` — ${nb.format(P.qte)} ${uniteAff(P, P.qte)}` : "");
+}
+
 function afficherTaches() {
-  const zone = $("liste-taches");
-  zone.innerHTML = `<div class="ligne-tache entete"><span></span><span>Tâche</span><span>Jours</span><span>Pers.</span></div>` +
-    etat.chantier.taches.map((t, i) => {
-      const deps = t.apres.length ? "après " + t.apres.map((d) => echapper((tacheParId(d) || { nom: d }).nom)).join(", ") : "pour commencer";
-      let html = `<div class="ligne-tache ${t.incluse ? "" : "exclue"}">
-        <input type="checkbox" data-champ="incluse" data-i="${i}" ${t.incluse ? "checked" : ""} aria-label="Réaliser ${echapper(t.nom)}">
-        <div class="nom-tache">${echapper(t.nom)}<small>${deps}${t.materiel ? " · " + echapper(t.materiel) : ""}</small>
-          ${t.commentaire ? `<small class="note">${echapper(t.commentaire)}</small>` : ""}</div>
-        ${t.sous_taches
-          ? `<input type="text" value="${nombreFr(dureeTache(t))}" disabled data-total="${i}" aria-label="Durée totale">`
-          : `<input type="number" min="0.5" step="0.5" value="${t.duree_jours}" data-champ="duree" data-i="${i}" aria-label="Durée de ${echapper(t.nom)} en jours">`}
-        <input type="number" min="1" step="1" value="${t.effectif}" data-champ="effectif" data-i="${i}" aria-label="Personnes pour ${echapper(t.nom)}">`;
-      if (t.sous_taches) {
-        html += t.sous_taches.map((s, j) => `<div class="sous"><span>↳ ${echapper(s.nom)}</span>
-          <input type="number" min="0.5" step="0.5" value="${s.duree_jours}" data-champ="sous" data-i="${i}" data-j="${j}" aria-label="Durée de ${echapper(s.nom)}"><span></span></div>`).join("");
-      }
-      return html + `</div>`;
-    }).join("");
+  let html = `<div class="ligne-tache entete"><span></span><span>Tâche</span><span>Jours</span><span>Pers.</span></div>`;
+  if (multi()) {
+    html += `<div class="groupe-taches">Commun au chantier</div>` + etat.commun.map(ligneTacheHTML).join("");
+    etat.prestations.forEach((P) => {
+      html += `<div class="groupe-taches">${echapper(titrePrestation(P))}</div>` +
+        P.taches.filter((t) => !t.fixe).map(ligneTacheHTML).join("");
+    });
+  } else {
+    html += etat.chantier.taches.map(ligneTacheHTML).join("");
+  }
+  $("liste-taches").innerHTML = html;
   afficherTotal();
 }
 
@@ -825,14 +968,15 @@ function afficherTotal() {
   const total = incluses.reduce((s, t) => s + dureeTache(t), 0);
   const e = estimation();
   $("total").innerHTML = `${joursTexte(total)} de tâches · ${nb.format(e.heures)} h de main-d'œuvre · ${incluses.length} tâche${incluses.length > 1 ? "s" : ""}`;
-  afficherFiche();
+  afficherFiche(e);
 }
 
 function surSaisieTache(e) {
   const el = e.target;
   const champ = el.dataset.champ;
   if (!champ) return;
-  const t = etat.chantier.taches[+el.dataset.i];
+  const t = tacheParId(el.dataset.tid);
+  if (!t) return;
   if (champ === "incluse") {
     t.incluse = el.checked;
     el.closest(".ligne-tache").classList.toggle("exclue", !t.incluse);
@@ -842,26 +986,26 @@ function surSaisieTache(e) {
     t.effectif = parseInt(el.value, 10) || 0;
   } else if (champ === "sous") {
     t.sous_taches[+el.dataset.j].duree_jours = parseFloat(String(el.value).replace(",", ".")) || 0;
-    const tot = document.querySelector(`[data-total="${el.dataset.i}"]`);
+    const tot = [...document.querySelectorAll("[data-total]")].find((x) => x.dataset.total === t.id);
     if (tot) tot.value = nombreFr(dureeTache(t));
   }
   afficherTotal();
 }
 
-/* Fiche résumé : taille, durée, heures, estimation et comparaison au marché */
-function afficherFiche() {
-  const c = etat.chantier;
-  const e = estimation();
-  const totalJours = c.taches.filter((t) => t.incluse).reduce((s, t) => s + dureeTache(t), 0);
-  const m = comparaisonMarche(e.ht);
+/* Fiche résumé du chantier */
+function afficherFiche(e) {
+  e = e || estimation();
+  const totalJours = etat.chantier.taches.filter((t) => t.incluse).reduce((s, t) => s + dureeTache(t), 0);
+  const seul = !multi() ? e.sections[0] : null;
+  const m = seul ? seul.marche : null;
   $("fiche-chantier").innerHTML = `
     <div class="fiche">
       <div class="chiffre"><span>Durée des tâches</span><strong>${joursTexte(totalJours)}</strong></div>
-      <div class="chiffre"><span>${c.prix_forfait ? "Temps prévu" : "Main-d'œuvre"}</span><strong>${nb.format(e.heures)} h</strong></div>
+      <div class="chiffre"><span>Temps de travail</span><strong>${nb.format(e.heures)} h</strong></div>
       <div class="chiffre"><span>Estimation du devis</span><strong>${euros.format(e.ht)} HT</strong></div>
       ${m ? `<div class="chiffre"><span>Soit par ${echapper(m.unite)}</span><strong>${euros.format(m.par)}</strong></div>` : ""}
     </div>
-    ${m ? htmlMarche(m) : ""}`;
+    ${seul ? (m ? htmlMarche(m) : "") : e.sections.filter((s) => s.marche).map((s) => htmlMarche(s.marche, s.P.nom)).join("")}`;
 }
 
 /* =========================================================
@@ -872,49 +1016,71 @@ function sourcesBib() { return (etat.donnees && etat.donnees.sources) || {}; }
 function tauxHoraire() { return dv.reglages.taux != null ? dv.reglages.taux : tarifs().taux_horaire_ht; }
 function tauxTVA() { return dv.reglages.tva != null ? dv.reglages.tva : tarifs().tva; }
 function heuresTache(t) { return dureeTache(t) * (t.effectif || 0) * tarifs().heures_par_jour; }
+function estEvacuation(l) { return l.source === "tarif_evacuation"; }
 
-function lignesFournitures() {
-  const c = etat.chantier;
-  const enr = dv.parChantier[c.id];
-  return enr ? enr : (dv.parChantier[c.id] = genererFournitures([]));
+function lignesFournitures(P) {
+  return dv.parChantier[P.uid] || (dv.parChantier[P.uid] = genererFournitures(P, []));
+}
+
+/* Prestation facturée au forfait (prix par ml, m²…) */
+function forfaitDevis(P) {
+  if (!P.prix_forfait || !P.qte) return null;
+  const r = dv.forfaits[P.uid] || {};
+  const pu = r.pu != null ? r.pu : P.prix_forfait.prix_unitaire_ht;
+  return { qte: P.qte, pu, unite: P.quantite.unite, designation: P.prix_forfait.designation, source: P.prix_forfait.source, total: arrondi2(P.qte * pu) };
+}
+
+function lignesMO(taches) {
+  const taux = tauxHoraire();
+  return taches.map((t) => { const h = arrondi2(heuresTache(t)); return { tache: t, heures: h, total: arrondi2(h * taux) }; });
+}
+
+function estimerPrestation(P, compose) {
+  const mo = lignesMO(P.taches.filter((t) => t.incluse && !(compose && t.fixe)));
+  const forfait = forfaitDevis(P);
+  const fourn = lignesFournitures(P)
+    .map((l, i) => ({ ...l, i, total: arrondi2((Number(l.quantite) || 0) * (Number(l.prix_unitaire_ht) || 0)) }))
+    .filter((l) => !(compose && estEvacuation(l)));
+  const heures = mo.reduce((s, l) => s + l.heures, 0);
+  const totalMO = forfait ? forfait.total : arrondi2(mo.reduce((s, l) => s + l.total, 0));
+  const totalF = arrondi2(fourn.reduce((s, l) => s + l.total, 0));
+  const total = arrondi2(totalMO + totalF);
+  return { P, titre: titrePrestation(P), mo, forfait, fourn, heures, totalMO, totalF, total, marche: comparaisonMarche(P, total) };
 }
 
 function estimation() {
-  const taux = tauxHoraire();
-  const mo = etat.chantier.taches.filter((t) => t.incluse).map((t) => {
-    const h = arrondi2(heuresTache(t));
-    return { tache: t, heures: h, total: arrondi2(h * taux) };
-  });
-  const fourn = lignesFournitures().map((l) => ({ ...l, total: arrondi2((Number(l.quantite) || 0) * (Number(l.prix_unitaire_ht) || 0)) }));
-  const forfait = forfaitDevis();
-  const totalMO = forfait ? forfait.total : arrondi2(mo.reduce((s, l) => s + l.total, 0));
-  const totalF = arrondi2(fourn.reduce((s, l) => s + l.total, 0));
-  const ht = arrondi2(totalMO + totalF);
+  const compose = multi();
+  const sections = etat.prestations.map((P) => estimerPrestation(P, compose));
+  let commun = null;
+  if (compose) {
+    const mo = lignesMO(etat.commun.filter((t) => t.incluse));
+    let evac = null;
+    for (const P of etat.prestations) {
+      const l = lignesFournitures(P).find(estEvacuation);
+      if (l) { evac = { ...l, total: arrondi2((Number(l.quantite) || 0) * (Number(l.prix_unitaire_ht) || 0)) }; break; }
+    }
+    const fourn = evac ? [evac] : [];
+    const totalMO = arrondi2(mo.reduce((s, l) => s + l.total, 0));
+    const totalF = arrondi2(fourn.reduce((s, l) => s + l.total, 0));
+    commun = { titre: "Commun au chantier", mo, fourn, heures: mo.reduce((s, l) => s + l.heures, 0), totalMO, totalF, total: arrondi2(totalMO + totalF) };
+  }
+  const ajouts = dv.ajouts.map((l, i) => ({ ...l, i, total: arrondi2((Number(l.quantite) || 0) * (Number(l.prix_unitaire_ht) || 0)) }));
+  const totalAjouts = arrondi2(ajouts.reduce((s, l) => s + l.total, 0));
+  const ht = arrondi2(sections.reduce((s, x) => s + x.total, 0) + (commun ? commun.total : 0) + totalAjouts);
   const tva = arrondi2(ht * tauxTVA() / 100);
   const ttc = arrondi2(ht + tva);
-  return { mo, fourn, forfait, totalMO, totalF, ht, tva, ttc, heures: mo.reduce((s, l) => s + l.heures, 0),
-    acompte: arrondi2(ttc * (dv.reglages.acompte || 0) / 100) };
+  return {
+    sections, commun, ajouts, totalAjouts, ht, tva, ttc,
+    heures: sections.reduce((s, x) => s + x.heures, 0) + (commun ? commun.heures : 0),
+    acompte: arrondi2(ttc * (dv.reglages.acompte || 0) / 100)
+  };
 }
 
-/* Chantier facturé au forfait (prix par m², par ml…) : quantité et prix modifiables dans le devis */
-function forfaitDevis() {
-  const c = etat.chantier;
-  if (!c.prix_forfait || !c.quantite) return null;
-  const r = dv.forfaits[c.id] || {};
-  const qte = c.qte || c.quantite.valeur;
-  const pu = r.pu != null ? r.pu : c.prix_forfait.prix_unitaire_ht;
-  return { qte, pu, unite: c.quantite.unite, designation: c.prix_forfait.designation, source: c.prix_forfait.source, total: arrondi2(qte * pu) };
-}
-function quantiteChantier() {
-  return etat.chantier.qte || (etat.chantier.quantite && etat.chantier.quantite.valeur);
-}
-
-function comparaisonMarche(ht) {
-  const c = etat.chantier;
-  if (!c.quantite || !quantiteChantier()) return null;
-  const unite = c.quantite.unite;
-  const par = ht / quantiteChantier();
-  const pm = c.prix_marche;
+function comparaisonMarche(P, montant) {
+  if (!P.quantite || !P.qte) return null;
+  const unite = P.quantite.unite;
+  const par = montant / P.qte;
+  const pm = P.prix_marche;
   if (!pm) return { par, unite, statut: "aucun" };
   const statut = par < pm.min ? "bas" : par > pm.max ? "haut" : "ok";
   return { par, unite, statut, min: pm.min, max: pm.max, source: pm.source };
@@ -927,13 +1093,14 @@ function lienSource(id) {
   return `<a href="${echapper(s.url)}" target="_blank" rel="noopener">${echapper(s.titre)}</a>`;
 }
 
-function htmlMarche(m) {
-  if (m.statut === "aucun") return `<div class="marche aucun">Pas de prix de marché fiable trouvé pour ce chantier : comparez avec 2 ou 3 devis réels.</div>`;
+function htmlMarche(m, titre) {
+  const avant = titre ? `<strong>${echapper(titre)}</strong> : ${euros.format(m.par)} HT par ${echapper(m.unite)} — ` : "";
+  if (m.statut === "aucun") return `<div class="marche aucun">${avant}pas de prix de marché fiable trouvé : comparez avec 2 ou 3 devis réels.</div>`;
   const fourchette = `${euros.format(m.min)} à ${euros.format(m.max)} HT par ${echapper(m.unite)}`;
-  const txt = m.statut === "ok" ? `✔ Dans la fourchette du marché (${fourchette})`
-    : m.statut === "haut" ? `▲ Au-dessus de la fourchette du marché (${fourchette}) : vérifiez les durées et les quantités`
-    : `▼ En dessous de la fourchette du marché (${fourchette}) : vérifiez qu'il ne manque rien`;
-  return `<div class="marche ${m.statut === "ok" ? "ok" : "hors"}">${txt}<br><small>Source : ${lienSource(m.source)}</small></div>`;
+  const txt = m.statut === "ok" ? `✔ dans la fourchette du marché (${fourchette})`
+    : m.statut === "haut" ? `▲ au-dessus de la fourchette du marché (${fourchette}) : vérifiez les durées et les quantités`
+    : `▼ en dessous de la fourchette du marché (${fourchette}) : vérifiez qu'il ne manque rien`;
+  return `<div class="marche ${m.statut === "ok" ? "ok" : "hors"}">${avant}${titre ? txt : txt.charAt(0).toUpperCase() + txt.slice(1)}<br><small>Source : ${lienSource(m.source)}</small></div>`;
 }
 
 /* =========================================================
@@ -1802,15 +1969,16 @@ async function revenirOrigine() {
 
 
 /* =========================================================
-   Devis
+   Devis (une section par prestation + partie commune)
    ========================================================= */
-const CLE_DEVIS = "chantier-planner-devis-v3";
+const CLE_DEVIS = "chantier-planner-devis-v4";
 const dv = {
   reglages: { taux: null, tva: null, acompte: 30, validite: 30 },
   numero: "",
-  parChantier: {},  // id chantier -> lignes de fournitures (modifiables)
-  forfaits: {},     // id chantier -> { pu } pour les chantiers au forfait
-  quantites: {}     // id chantier -> quantité choisie
+  composition: [],  // [{ id, qte }] prestations du chantier
+  parChantier: {},  // uid prestation -> lignes de fournitures (modifiables)
+  forfaits: {},     // uid prestation -> { pu } pour les prestations au forfait
+  ajouts: []        // lignes ajoutées à la main
 };
 const CHAMPS_INFOS = ["client-nom", "client-adresse", "client-tel", "entreprise-nom", "entreprise-adresse", "entreprise-siret"];
 
@@ -1820,9 +1988,10 @@ function chargerDevis() {
     if (s && typeof s === "object") {
       Object.assign(dv.reglages, s.reglages || {});
       dv.numero = s.numero || "";
+      dv.composition = Array.isArray(s.composition) ? s.composition : [];
       dv.parChantier = s.parChantier || {};
       dv.forfaits = s.forfaits || {};
-      dv.quantites = s.quantites || {};
+      dv.ajouts = Array.isArray(s.ajouts) ? s.ajouts : [];
     }
     const infos = JSON.parse(localStorage.getItem("chantier-planner-infos") || "{}");
     CHAMPS_INFOS.forEach((id) => { if (infos[id]) $(id).value = infos[id]; });
@@ -1830,7 +1999,8 @@ function chargerDevis() {
 }
 function sauverDevis() {
   try {
-    localStorage.setItem(CLE_DEVIS, JSON.stringify({ reglages: dv.reglages, numero: dv.numero, parChantier: dv.parChantier, forfaits: dv.forfaits, quantites: dv.quantites }));
+    localStorage.setItem(CLE_DEVIS, JSON.stringify({ reglages: dv.reglages, numero: dv.numero, composition: dv.composition,
+      parChantier: dv.parChantier, forfaits: dv.forfaits, ajouts: dv.ajouts }));
     const infos = {};
     CHAMPS_INFOS.forEach((id) => { infos[id] = $(id).value; });
     localStorage.setItem("chantier-planner-infos", JSON.stringify(infos));
@@ -1840,7 +2010,7 @@ function sauverDevis() {
 function ouvrirDevis() {
   if (!etat.chantier) return;
   if (!dv.numero) dv.numero = `DEV-${cle(new Date()).replace(/-/g, "")}-01`;
-  $("dv-titre").textContent = etat.chantier.nom;
+  $("dv-titre").textContent = multi() ? `${etat.prestations.length} prestations` : etat.chantier.nom;
   $("dv-taux").value = tauxHoraire();
   $("dv-tva").value = tauxTVA();
   $("dv-acompte").value = dv.reglages.acompte;
@@ -1849,91 +2019,133 @@ function ouvrirDevis() {
   renduDevis();
 }
 
+function htmlLigneMO(l) {
+  const hj = tarifs().heures_par_jour;
+  return `<tr><td>${echapper(l.tache.nom)}<span class="calc">${nombreFr(dureeTache(l.tache))} j × ${l.tache.effectif} pers. × ${nb.format(hj)} h</span></td>
+    <td class="num">${nb.format(l.heures)}</td><td>h</td><td class="num">${euros.format(tauxHoraire())}</td>
+    <td class="montant">${euros.format(l.total)}</td><td></td></tr>`;
+}
+
+function htmlLigneEditable(l, attrs, cleTotal, note) {
+  return `<tr>
+    <td><input type="text" value="${echapper(l.nom)}" data-champ-l="nom" ${attrs} aria-label="Désignation">
+      ${l.calcul ? `<span class="calc">${echapper(l.calcul)}</span>` : ""}
+      ${l.source && sourcesBib()[l.source] ? `<span class="calc">Source : ${lienSource(l.source)}</span>` : (note ? `<span class="calc">${note}</span>` : "")}</td>
+    <td class="num"><input type="number" class="q" min="0" step="0.5" value="${l.quantite}" data-champ-l="quantite" ${attrs} aria-label="Quantité"></td>
+    <td><input type="text" class="u" value="${echapper(l.unite)}" data-champ-l="unite" ${attrs} aria-label="Unité"></td>
+    <td class="num"><input type="number" class="p" min="0" step="0.01" value="${l.prix_unitaire_ht}" data-champ-l="prix_unitaire_ht" ${attrs} aria-label="Prix unitaire HT"></td>
+    <td class="montant" data-tot="${cleTotal}">${euros.format(l.total)}</td>
+    <td><button type="button" class="icone danger" data-suppr-l ${attrs} title="Retirer la ligne">✕</button></td></tr>`;
+}
+
 function renduDevis() {
   const e = estimation();
-  const taux = tauxHoraire();
-  const hj = tarifs().heures_par_jour;
-  let html;
-  if (e.forfait) {
-    const f = e.forfait;
-    html = `<tr class="groupe"><td colspan="6">Prestation au ${echapper(f.unite)}</td></tr>
-      <tr><td>${echapper(f.designation)}<span class="calc">Source : ${lienSource(f.source)}</span>
-        <span class="calc">Temps prévu : ${nb.format(e.heures)} h → ${e.heures ? euros.format(f.total / e.heures) : "—"} par heure travaillée</span></td>
-      <td class="num"><input type="number" class="q" min="0" step="1" value="${f.qte}" data-forfait="qte" aria-label="Quantité"></td>
-      <td>${echapper(f.unite)}</td>
-      <td class="num"><input type="number" class="p" min="0" step="0.5" value="${f.pu}" data-forfait="pu" aria-label="Prix unitaire HT"></td>
-      <td class="montant" id="dv-forfait-total">${euros.format(f.total)}</td><td></td></tr>`;
-  } else {
-  html = `<tr class="groupe"><td colspan="6">Main-d'œuvre (${nb.format(e.heures)} h × ${euros.format(taux)})</td></tr>`;
-  html += e.mo.length ? e.mo.map((l) => `<tr>
-      <td>${echapper(l.tache.nom)}<span class="calc">${nombreFr(dureeTache(l.tache))} j × ${l.tache.effectif} pers. × ${nb.format(hj)} h</span></td>
-      <td class="num">${nb.format(l.heures)}</td><td>h</td><td class="num">${euros.format(taux)}</td>
-      <td class="montant">${euros.format(l.total)}</td><td></td></tr>`).join("")
-    : `<tr><td colspan="6" class="vide">Aucune tâche cochée dans « Planifier ».</td></tr>`;
+  let html = "";
+  e.sections.forEach((s) => {
+    const uid = echapper(s.P.uid);
+    html += `<tr class="groupe"><td colspan="4">${echapper(s.titre)}</td><td class="montant" data-stot="${uid}">${euros.format(s.total)}</td><td></td></tr>`;
+    if (s.forfait) {
+      const f = s.forfait;
+      html += `<tr><td>${echapper(f.designation)}<span class="calc">Source : ${lienSource(f.source)}</span>
+          <span class="calc" data-rentab="${uid}">Temps prévu : ${nb.format(s.heures)} h → ${s.heures ? euros.format(f.total / s.heures) : "—"} par heure travaillée</span></td>
+        <td class="num"><input type="number" class="q" min="0" step="any" value="${f.qte}" data-forfait="qte" data-uid="${uid}" aria-label="Quantité"></td>
+        <td>${echapper(f.unite)}</td>
+        <td class="num"><input type="number" class="p" min="0" step="0.5" value="${f.pu}" data-forfait="pu" data-uid="${uid}" aria-label="Prix unitaire HT"></td>
+        <td class="montant" data-ftot="${uid}">${euros.format(f.total)}</td><td></td></tr>`;
+    } else {
+      html += s.mo.length ? s.mo.map(htmlLigneMO).join("") : `<tr><td colspan="6" class="vide">Aucune tâche cochée.</td></tr>`;
+    }
+    html += s.fourn.map((l) => htmlLigneEditable(l, `data-uid="${uid}" data-i="${l.i}"`, `${uid}|${l.i}`)).join("");
+  });
+  if (e.commun) {
+    html += `<tr class="groupe"><td colspan="4">${echapper(e.commun.titre)}</td><td class="montant" data-stot="commun">${euros.format(e.commun.total)}</td><td></td></tr>`;
+    html += e.commun.mo.map(htmlLigneMO).join("");
+    html += e.commun.fourn.map((l) => `<tr><td>${echapper(l.nom)}<span class="calc">Compté une seule fois pour tout le chantier${l.source && sourcesBib()[l.source] ? " · Source : " + lienSource(l.source) : ""}</span></td>
+      <td class="num">${nb.format(l.quantite)}</td><td>${echapper(l.unite)}</td><td class="num">${euros.format(l.prix_unitaire_ht)}</td>
+      <td class="montant">${euros.format(l.total)}</td><td></td></tr>`).join("");
   }
-  html += `<tr class="groupe"><td colspan="6">Fournitures, locations et frais</td></tr>`;
-  html += e.fourn.length ? e.fourn.map((l, i) => `<tr>
-      <td><input type="text" value="${echapper(l.nom)}" data-f="nom" data-i="${i}" aria-label="Désignation">
-        ${l.calcul ? `<span class="calc">${echapper(l.calcul)}</span>` : ""}
-        ${l.source && sourcesBib()[l.source] ? `<span class="calc">Source : ${lienSource(l.source)}</span>` : (l.ajout ? `<span class="calc">Ligne ajoutée : indiquez votre prix fournisseur</span>` : "")}</td>
-      <td class="num"><input type="number" class="q" min="0" step="0.5" value="${l.quantite}" data-f="quantite" data-i="${i}" aria-label="Quantité"></td>
-      <td><input type="text" class="u" value="${echapper(l.unite)}" data-f="unite" data-i="${i}" aria-label="Unité"></td>
-      <td class="num"><input type="number" class="p" min="0" step="0.01" value="${l.prix_unitaire_ht}" data-f="prix_unitaire_ht" data-i="${i}" aria-label="Prix unitaire HT"></td>
-      <td class="montant" data-tot="${i}">${euros.format(l.total)}</td>
-      <td><button type="button" class="icone danger" data-suppr-f="${i}" title="Retirer la ligne">✕</button></td></tr>`).join("")
-    : `<tr><td colspan="6" class="vide">Aucune fourniture pour ce chantier.</td></tr>`;
+  if (e.ajouts.length) {
+    html += `<tr class="groupe"><td colspan="4">Autres frais</td><td class="montant" data-stot="ajouts">${euros.format(e.totalAjouts)}</td><td></td></tr>`;
+    html += e.ajouts.map((l) => htmlLigneEditable(l, `data-ajout="${l.i}"`, `a|${l.i}`, "Ligne ajoutée : indiquez votre prix fournisseur")).join("");
+  }
   $("dv-lignes").innerHTML = html;
   renduTotaux(e);
   renduSources();
 }
 
+/* Mise à jour des montants sans reconstruire les champs (le curseur reste en place) */
 function renduTotaux(e) {
   e = e || estimation();
-  e.fourn.forEach((l, i) => { const td = document.querySelector(`[data-tot="${i}"]`); if (td) td.textContent = euros.format(l.total); });
+  const poser = (sel, txt) => { const el = document.querySelector(sel); if (el) el.textContent = txt; };
+  e.sections.forEach((s) => {
+    const uid = CSS.escape(s.P.uid);
+    poser(`[data-stot="${uid}"]`, euros.format(s.total));
+    if (s.forfait) {
+      poser(`[data-ftot="${uid}"]`, euros.format(s.forfait.total));
+      poser(`[data-rentab="${uid}"]`, `Temps prévu : ${nb.format(s.heures)} h → ${s.heures ? euros.format(s.forfait.total / s.heures) : "—"} par heure travaillée`);
+    }
+    s.fourn.forEach((l) => poser(`[data-tot="${uid}|${l.i}"]`, euros.format(l.total)));
+  });
+  if (e.commun) poser(`[data-stot="commun"]`, euros.format(e.commun.total));
+  e.ajouts.forEach((l) => poser(`[data-tot="a|${l.i}"]`, euros.format(l.total)));
+  poser(`[data-stot="ajouts"]`, euros.format(e.totalAjouts));
+
+  const totalTravail = arrondi2(e.sections.reduce((s, x) => s + x.totalMO, 0) + (e.commun ? e.commun.totalMO : 0));
   $("dv-totaux").innerHTML = `
-    <tr><td>${e.forfait ? "Prestation HT" : "Main-d'œuvre HT"}</td><td class="montant">${euros.format(e.totalMO)}</td></tr>
-    <tr><td>Fournitures et frais HT</td><td class="montant">${euros.format(e.totalF)}</td></tr>
+    <tr><td>Main-d'œuvre et prestations HT</td><td class="montant">${euros.format(totalTravail)}</td></tr>
+    <tr><td>Fournitures et frais HT</td><td class="montant">${euros.format(arrondi2(e.ht - totalTravail))}</td></tr>
     <tr><td><strong>Total HT</strong></td><td class="montant"><strong>${euros.format(e.ht)}</strong></td></tr>
     <tr><td>TVA ${nb.format(tauxTVA())} %</td><td class="montant">${euros.format(e.tva)}</td></tr>
     <tr class="ttc"><td>Total TTC</td><td class="montant">${euros.format(e.ttc)}</td></tr>
     ${dv.reglages.acompte > 0 ? `<tr><td>Acompte (${nb.format(dv.reglages.acompte)} %)</td><td class="montant">${euros.format(e.acompte)}</td></tr>` : ""}`;
-  const m = comparaisonMarche(e.ht);
-  $("dv-marche").innerHTML = m ? `<p class="discret" style="margin:10px 0 0">Soit <strong>${euros.format(m.par)} HT par ${echapper(m.unite)}</strong> pour ${nb.format(quantiteChantier())} ${echapper(m.unite)}.</p>` + htmlMarche(m) : "";
+  $("dv-marche").innerHTML = multi()
+    ? `<p class="discret" style="margin:10px 0 4px">Comparaison au marché, prestation par prestation (hors partie commune) :</p>` +
+      e.sections.filter((s) => s.marche).map((s) => htmlMarche(s.marche, s.P.nom)).join("")
+    : e.sections.filter((s) => s.marche).map((s) => `<p class="discret" style="margin:10px 0 0">Soit <strong>${euros.format(s.marche.par)} HT par ${echapper(s.marche.unite)}</strong> pour ${nb.format(s.P.qte)} ${echapper(s.marche.unite)}.</p>` + htmlMarche(s.marche)).join("");
   renduImprimable(e);
-  afficherFiche();
+  afficherFiche(e);
 }
 
 function renduSources() {
   const ids = new Set();
   const t = tarifs();
   if (t.source_taux) ids.add(t.source_taux);
-  lignesFournitures().forEach((l) => l.source && ids.add(l.source));
-  etat.chantier.taches.forEach((x) => x.source && ids.add(x.source));
-  if (etat.chantier.prix_marche) ids.add(etat.chantier.prix_marche.source);
-  if (etat.chantier.prix_forfait) ids.add(etat.chantier.prix_forfait.source);
+  etat.prestations.forEach((P) => {
+    lignesFournitures(P).forEach((l) => l.source && ids.add(l.source));
+    P.taches.forEach((x) => x.source && ids.add(x.source));
+    if (P.prix_marche) ids.add(P.prix_marche.source);
+    if (P.prix_forfait) ids.add(P.prix_forfait.source);
+  });
   const s = sourcesBib();
   const liste = [...ids].filter((id) => s[id]);
   $("dv-sources").innerHTML = (liste.length ? liste.map((id) => `<li>${lienSource(id)}</li>`).join("") : `<li class="vide">Aucune source dans la bibliothèque pour ce chantier.</li>`) +
     `<li>Heures : durée × personnes × ${nb.format(t.heures_par_jour)} h par jour (journée 8 h – 12 h et 14 h – 18 h, convention du TP).</li>` +
-    `<li>Tâches de repérage, préparation et contrôle : forfaits d'organisation estimés, à valider avec votre expérience.</li>`;
+    `<li>Tâches de repérage, préparation, installation et contrôle : forfaits d'organisation estimés, à valider avec votre expérience.</li>`;
+}
+
+function ligneCible(el) {
+  if (el.dataset.ajout !== undefined) return dv.ajouts[+el.dataset.ajout];
+  const P = prestationParUid(el.dataset.uid);
+  return P ? lignesFournitures(P)[+el.dataset.i] : null;
 }
 
 function surSaisieDevis(e) {
   const el = e.target;
   if (CHAMPS_INFOS.includes(el.id)) { sauverDevis(); renduImprimable(); return; }
   if (el.dataset.forfait === "qte") {
-    changerQuantite(el.value); renduTotaux(); return;
-  } else if (el.dataset.forfait) {
-    const id = etat.chantier.id;
-    dv.forfaits[id] = dv.forfaits[id] || {};
-    dv.forfaits[id][el.dataset.forfait] = parseFloat(el.value) || 0;
-    const tf = $("dv-forfait-total"); if (tf) tf.textContent = euros.format(forfaitDevis().total);
-  } else if (el.dataset.f) {
-    const l = lignesFournitures()[+el.dataset.i];
-    const champ = el.dataset.f;
+    changerQuantite(prestationParUid(el.dataset.uid), el.value);
+    renduTotaux(); return;
+  } else if (el.dataset.forfait === "pu") {
+    const uid = el.dataset.uid;
+    dv.forfaits[uid] = dv.forfaits[uid] || {};
+    dv.forfaits[uid].pu = parseFloat(el.value) || 0;
+  } else if (el.dataset.champL) {
+    const l = ligneCible(el);
+    if (!l) return;
+    const champ = el.dataset.champL;
     l[champ] = (champ === "quantite" || champ === "prix_unitaire_ht") ? (parseFloat(el.value) || 0) : el.value;
   } else if (el.id === "dv-taux") {
-    dv.reglages.taux = parseFloat(el.value) || 0; renduDevis(); sauverDevis(); return;
+    dv.reglages.taux = parseFloat(el.value) || 0; renduDevis(); afficherFiche(); sauverDevis(); return;
   } else if (el.id === "dv-tva") { dv.reglages.tva = parseFloat(el.value) || 0;
   } else if (el.id === "dv-acompte") { dv.reglages.acompte = parseFloat(el.value) || 0;
   } else if (el.id === "dv-validite") { dv.reglages.validite = parseInt(el.value, 10) || 30;
@@ -1947,17 +2159,17 @@ function surClicDevis(e) {
   const btn = e.target.closest("button");
   if (!btn) return;
   if (btn.id === "dv-ajouter") {
-    lignesFournitures().push({ nom: "", quantite: 1, unite: "u", prix_unitaire_ht: 0, ajout: true });
-  } else if (btn.dataset.supprF !== undefined) {
-    lignesFournitures().splice(+btn.dataset.supprF, 1);
+    dv.ajouts.push({ nom: "", quantite: 1, unite: "u", prix_unitaire_ht: 0 });
+  } else if (btn.hasAttribute("data-suppr-l")) {
+    if (btn.dataset.ajout !== undefined) dv.ajouts.splice(+btn.dataset.ajout, 1);
+    else { const P = prestationParUid(btn.dataset.uid); if (P) lignesFournitures(P).splice(+btn.dataset.i, 1); }
   } else if (btn.id === "dv-reset") {
-    if (!confirm("Remettre les fournitures et prix d'origine (pour la quantité choisie) ?")) return;
-    delete dv.forfaits[etat.chantier.id];
-    dv.parChantier[etat.chantier.id] = genererFournitures([]);
+    if (!confirm("Remettre les fournitures et prix d'origine de toutes les prestations (pour les quantités choisies) ?")) return;
+    etat.prestations.forEach((P) => { delete dv.forfaits[P.uid]; dv.parChantier[P.uid] = genererFournitures(P, []); });
   } else return;
   renduDevis(); sauverDevis();
   if (btn.id === "dv-ajouter") {
-    const champs = $("dv-lignes").querySelectorAll("input[data-f=nom]");
+    const champs = $("dv-lignes").querySelectorAll("input[data-champ-l=nom][data-ajout]");
     if (champs.length) champs[champs.length - 1].focus();
   }
 }
@@ -1974,11 +2186,20 @@ function renduImprimable(e) {
     periode = `du ${fr(etat.planning.creneaux[0].date)} au ${fr(etat.planning.fin.date)}, sous réserve de la météo`;
   }
   const taux = tauxHoraire();
-  const lignesMO = e.forfait
-    ? `<tr><td>${echapper(e.forfait.designation)}</td><td class="num">${nb.format(e.forfait.qte)}</td><td>${echapper(e.forfait.unite)}</td><td class="num">${euros.format(e.forfait.pu)}</td><td class="montant">${euros.format(e.forfait.total)}</td></tr>`
-    : null;
-  const lignes = (lignesMO !== null ? lignesMO : e.mo.map((l) => `<tr><td>${echapper(l.tache.nom)}</td><td class="num">${nb.format(l.heures)}</td><td>h</td><td class="num">${euros.format(taux)}</td><td class="montant">${euros.format(l.total)}</td></tr>`).join("")) +
-    e.fourn.filter((l) => l.nom || l.total).map((l) => `<tr><td>${echapper(l.nom)}</td><td class="num">${nb.format(Number(l.quantite) || 0)}</td><td>${echapper(l.unite)}</td><td class="num">${euros.format(Number(l.prix_unitaire_ht) || 0)}</td><td class="montant">${euros.format(l.total)}</td></tr>`).join("");
+  const ligne = (nom, q, u, pu, tot) => `<tr><td>${echapper(nom)}</td><td class="num">${nb.format(q)}</td><td>${echapper(u)}</td><td class="num">${euros.format(pu)}</td><td class="montant">${euros.format(tot)}</td></tr>`;
+  const lignesMOImp = (mo) => mo.map((l) => ligne(l.tache.nom, l.heures, "h", taux, l.total)).join("");
+  const lignesF = (f) => f.filter((l) => l.nom || l.total).map((l) => ligne(l.nom, Number(l.quantite) || 0, l.unite, Number(l.prix_unitaire_ht) || 0, l.total)).join("");
+  const groupe = (titre, total) => `<tr class="groupe"><td colspan="4"><strong>${echapper(titre)}</strong></td><td class="montant"><strong>${euros.format(total)}</strong></td></tr>`;
+  const compose = multi();
+  let corps = e.sections.map((s) =>
+    (compose ? groupe(s.titre, s.total) : "") +
+    (s.forfait ? ligne(s.forfait.designation, s.forfait.qte, s.forfait.unite, s.forfait.pu, s.forfait.total) : lignesMOImp(s.mo)) +
+    lignesF(s.fourn)).join("");
+  if (e.commun) corps += groupe(e.commun.titre, e.commun.total) + lignesMOImp(e.commun.mo) + lignesF(e.commun.fourn);
+  if (e.ajouts.length) corps += (compose ? groupe("Autres frais", e.totalAjouts) : "") + lignesF(e.ajouts);
+  const objet = compose
+    ? `Travaux paysagers : ${etat.prestations.map((P) => echapper(P.nom) + (P.qteRef ? ` (${nb.format(P.qte)} ${echapper(uniteAff(P, P.qte))})` : "")).join(" ; ")}`
+    : (() => { const P = etat.prestations[0]; return echapper(P.nom) + (P.quantite ? " — " + (P.qte === P.qteRef ? echapper(P.quantite.description || "") : nb.format(P.qte) + " " + echapper(uniteAff(P, P.qte))) : ""); })();
   $("devis-imprimable").innerHTML = `
     <div class="dv-entete">
       <div><h1>DEVIS</h1><div>N° <strong>${echapper(dv.numero)}</strong></div>
@@ -1988,9 +2209,9 @@ function renduImprimable(e) {
       <div class="dv-bloc"><strong>Client : ${echapper(val("client-nom") || "—")}</strong>
         ${val("client-adresse") ? "Chantier : " + echapper(val("client-adresse")) + "<br>" : ""}${val("client-tel") ? "Tél. : " + echapper(val("client-tel")) : ""}</div>
     </div>
-    <div class="dv-objet"><strong>Objet :</strong> ${echapper(etat.chantier.nom)}${etat.chantier.quantite ? " — " + (etat.chantier.qte === etat.chantier.qteRef ? echapper(etat.chantier.quantite.description || "") : nb.format(etat.chantier.qte) + " " + echapper(etat.chantier.quantite.unite)) : ""}<br>
+    <div class="dv-objet"><strong>Objet :</strong> ${objet}<br>
       <strong>Période d'intervention prévue :</strong> ${periode}</div>
-    <table><thead><tr><th>Désignation</th><th class="num">Qté</th><th>Unité</th><th class="num">P.U. HT</th><th class="montant">Total HT</th></tr></thead><tbody>${lignes}</tbody></table>
+    <table><thead><tr><th>Désignation</th><th class="num">Qté</th><th>Unité</th><th class="num">P.U. HT</th><th class="montant">Total HT</th></tr></thead><tbody>${corps}</tbody></table>
     <table class="totaux">
       <tr><td><strong>Total HT</strong></td><td class="montant"><strong>${euros.format(e.ht)}</strong></td></tr>
       <tr><td>TVA ${nb.format(tauxTVA())} %</td><td class="montant">${euros.format(e.tva)}</td></tr>
@@ -2037,15 +2258,13 @@ document.addEventListener("DOMContentLoaded", () => {
   afficherIndispos();
 
   // Planifier
-  $("choix-chantier").addEventListener("change", (e) => choisirChantier(+e.target.value));
+  $("liste-prestations").addEventListener("input", surPrestations);
+  $("liste-prestations").addEventListener("change", surPrestations);
+  $("liste-prestations").addEventListener("click", surPrestations);
+  $("btn-ajout-prestation").addEventListener("click", ajouterPrestation);
   $("liste-taches").addEventListener("input", surSaisieTache);
   $("liste-taches").addEventListener("change", surSaisieTache);
-  $("btn-reinitialiser").addEventListener("click", () => {
-    if (etat.chantier) { delete dv.quantites[etat.chantier.id]; delete dv.parChantier[etat.chantier.id]; sauverDevis(); }
-    choisirChantier(+$("choix-chantier").value || 0);
-  });
-  $("zone-quantite").addEventListener("input", (e) => { if (e.target.id === "qte-chantier") changerQuantite(e.target.value); });
-  $("zone-quantite").addEventListener("click", (e) => { if (e.target.id === "qte-ref") { changerQuantite(etat.chantier.qteRef); $("qte-chantier").value = etat.chantier.qteRef; } });
+  $("btn-reinitialiser").addEventListener("click", revenirValeursBibliotheque);
   $("btn-calculer").addEventListener("click", lancerCalcul);
   $("btn-ics").addEventListener("click", exporterICS);
   $("btn-imprimer").addEventListener("click", () => imprimer("imprime-planning"));

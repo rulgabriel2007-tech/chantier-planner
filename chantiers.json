@@ -110,6 +110,14 @@
       "titre": "Tarif de l'entreprise : évacuation des déchets 50 € HT (forfait)",
       "url": ""
     },
+    "desherbage_marche": {
+      "titre": "Capretraite – Grille tarifaire jardinage 2026 (désherbage 3 à 7 €/m²)",
+      "url": "https://www.capretraite.fr/?p=169069"
+    },
+    "arbuste_marche": {
+      "titre": "Prix-travaux-m2 – Tarifs du jardinier 2026 (taille d'arbuste 2 à 5 €, rajeunissement 6 à 10 € par plante)",
+      "url": "https://www.prix-travaux-m2.com/tarifs-jardinier.php"
+    },
     "gravier_marche": {
       "titre": "Prix-pose – Gravier stabilisé (36 à 62 €/m² posé)",
       "url": "https://www.prix-pose.com/gravier-stabilise"
@@ -221,7 +229,8 @@
           "materiel": "",
           "apres": [
             "nettoyage"
-          ]
+          ],
+          "fixe": true
         }
       ],
       "fournitures": [
@@ -299,7 +308,8 @@
           "materiel": "Souffleur, balai",
           "apres": [
             "ramassage"
-          ]
+          ],
+          "fixe": true
         }
       ],
       "prix_forfait": {
@@ -307,6 +317,106 @@
         "designation": "Taille de haie (2 faces + dessus) et ramassage",
         "source": "tarif_entreprise"
       },
+      "fournitures": [
+        {
+          "nom": "Évacuation des déchets",
+          "quantite": 1,
+          "unite": "forfait",
+          "prix_unitaire_ht": 50,
+          "calcul": "Forfait unique de l'entreprise, quelle que soit la quantité",
+          "source": "tarif_evacuation",
+          "fixe": true
+        }
+      ]
+    },
+    {
+      "id": "desherbage-manuel",
+      "nom": "Désherbage manuel de massifs et allées",
+      "quantite": {
+        "valeur": 120,
+        "unite": "m²",
+        "description": "120 m² de massifs et d'allées, désherbage à la main et à la binette"
+      },
+      "prix_marche": {
+        "min": 3,
+        "max": 7,
+        "unite": "m²",
+        "source": "desherbage_marche"
+      },
+      "taches": [
+        {
+          "id": "preparation",
+          "nom": "Préparation et protection des abords",
+          "duree_jours": 0.5,
+          "effectif": 1,
+          "materiel": "Binettes, sarcloirs, seaux, bâches",
+          "apres": [],
+          "commentaire": "Forfait d'organisation (estimation, à valider avec ton expérience)",
+          "fixe": true
+        },
+        {
+          "id": "desherbage",
+          "nom": "Désherbage manuel, binage et ramassage",
+          "duree_jours": 1,
+          "effectif": 2,
+          "materiel": "Binettes, couteaux désherbeurs, brouette",
+          "apres": [
+            "preparation"
+          ],
+          "commentaire": "Temps tiré du prix moyen : 5 €/m² × 120 m² ÷ 35 €/h ≈ 17 h ; ici 16 h",
+          "source": "desherbage_marche"
+        }
+      ],
+      "fournitures": [
+        {
+          "nom": "Évacuation des déchets",
+          "quantite": 1,
+          "unite": "forfait",
+          "prix_unitaire_ht": 50,
+          "calcul": "Forfait unique de l'entreprise, quelle que soit la quantité",
+          "source": "tarif_evacuation",
+          "fixe": true
+        }
+      ]
+    },
+    {
+      "id": "taille-arbustes",
+      "nom": "Taille d'arbustes variés",
+      "quantite": {
+        "valeur": 50,
+        "unite": "arbuste",
+        "description": "50 arbustes de moins de 2 m, taille d'entretien"
+      },
+      "prix_marche": {
+        "min": 2,
+        "max": 10,
+        "unite": "arbuste",
+        "source": "arbuste_marche"
+      },
+      "taches": [
+        {
+          "id": "preparation",
+          "nom": "Préparation du matériel et des EPI",
+          "duree_jours": 0.5,
+          "effectif": 1,
+          "materiel": "Sécateurs, taille-haie, cisaille, EPI",
+          "apres": [],
+          "commentaire": "Forfait d'organisation (estimation, à valider avec ton expérience)",
+          "fixe": true
+        },
+        {
+          "id": "taille",
+          "nom": "Taille des arbustes et ramassage",
+          "duree_jours": 0.5,
+          "effectif": 2,
+          "materiel": "Sécateurs, taille-haie, bâches",
+          "apres": [
+            "preparation"
+          ],
+          "commentaire": "Temps tiré du prix moyen : 6 € × 50 arbustes ÷ 35 €/h ≈ 9 h ; ici 8 h",
+          "source": "arbuste_marche"
+        }
+      ],
       "fournitures": [
         {
           "nom": "Évacuation des déchets",
@@ -395,7 +505,8 @@
           "materiel": "",
           "apres": [
             "arrosage"
-          ]
+          ],
+          "fixe": true
         }
       ],
       "fournitures": [
@@ -518,7 +629,8 @@
           "materiel": "",
           "apres": [
             "arrosage"
-          ]
+          ],
+          "fixe": true
         }
       ],
       "fournitures": [
@@ -625,7 +737,8 @@
           "materiel": "",
           "apres": [
             "roulage"
-          ]
+          ],
+          "fixe": true
         }
       ],
       "fournitures": [
@@ -702,7 +815,8 @@
           "materiel": "Tuyau, arrosoirs",
           "apres": [
             "plantation"
-          ]
+          ],
+          "fixe": true
         }
       ],
       "fournitures": [
@@ -932,7 +1046,8 @@
           "materiel": "",
           "apres": [
             "debroussaillage"
-          ]
+          ],
+          "fixe": true
         }
       ],
       "fournitures": []
@@ -1041,7 +1156,8 @@
           "materiel": "",
           "apres": [
             "rebouchage"
-          ]
+          ],
+          "fixe": true
         }
       ],
       "fournitures": [
@@ -1137,7 +1253,8 @@
           "materiel": "",
           "apres": [
             "panneaux"
-          ]
+          ],
+          "fixe": true
         }
       ],
       "fournitures": [
@@ -1204,7 +1321,8 @@
           "materiel": "",
           "apres": [
             "pose"
-          ]
+          ],
+          "fixe": true
         }
       ],
       "fournitures": [

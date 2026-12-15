@@ -1,7 +1,7 @@
 /* Service worker de Chantier Planner
    À CHAQUE modification de index.html, manifest.json ou des icônes :
    augmentez le numéro ci-dessous (v1 -> v2 -> v3...) puis publiez. */
-const CACHE = "chantier-planner-v6";
+const CACHE = "chantier-planner-v7";
 
 const FICHIERS = [
   "./",
